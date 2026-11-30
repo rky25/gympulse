@@ -1,0 +1,10 @@
+{
+  "name": "GymPulse - Smart Gym Manager",
+  "short_name": "GymPulse",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#ffffff",
+  "orientation": "portrait"
+}
+
