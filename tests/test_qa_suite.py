@@ -239,6 +239,23 @@ def test_morning_automation_deduplication(client: httpx.Client):
     assert res1.status_code == 200
     assert res1.json()["reminders_sent"] == 2
 
-    # Subsequent automatic non-forced run on same day must NOT duplicate reminders
+    # Second automatic run on same day must NOT duplicate reminders
     res2 = app_module.run_morning_automation(force=False, target_owner_id=1)
     assert res2["reminders_sent"] == 0
+
+
+def test_rejects_emojis_links_and_html_tags(client: httpx.Client):
+    # Public trial form blocks emojis, URLs, and HTML tags
+    for bad_name in ["Rahul 💪🔥", "https://spam.com", "visit www.evil.in", "<script>alert(1)</script>"]:
+        r = client.post("/api/public/trial", json={"name": bad_name, "phone": "9876500001", "goal": "Fitness"})
+        assert r.status_code == 422
+
+    # Admin member registration blocks emojis, URLs, and HTML tags
+    assert _login_admin(client).status_code == 200
+    for bad_name in ["John 🔥", "http://phish.org", "<img src=x>"]:
+        r = client.post("/api/members", json={"name": bad_name, "phone": "9876500002", "months_paid": 0})
+        assert r.status_code == 422
+
+    # CSV import also safely skips invalid/malicious rows? No, let's verify clean normal name works
+    ok = client.post("/api/members", json={"name": "Clean Name", "phone": "9876500003", "months_paid": 0})
+    assert ok.status_code == 201

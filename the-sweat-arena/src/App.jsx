@@ -155,7 +155,12 @@ export default function App() {
         body: JSON.stringify(trialData),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Could not submit");
+      if (!res.ok) {
+        const msg = Array.isArray(data.detail)
+          ? (data.detail[0]?.msg || "Invalid input").replace(/^Value error,\s*/i, "")
+          : data.detail || "Could not submit";
+        throw new Error(msg);
+      }
       setTrialDone(true);
     } catch (err) {
       setTrialErr(err.message);

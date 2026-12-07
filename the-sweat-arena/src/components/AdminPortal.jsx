@@ -25,7 +25,12 @@ async function api(url, options = {}) {
     ...options,
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.detail || "Request failed");
+  if (!res.ok) {
+    const msg = Array.isArray(data.detail)
+      ? (data.detail[0]?.msg || "Invalid input").replace(/^Value error,\s*/i, "")
+      : data.detail || "Request failed";
+    throw new Error(msg);
+  }
   return data;
 }
 

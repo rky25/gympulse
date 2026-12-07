@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import hmac
 import os
+import re
 import secrets
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
@@ -16,7 +17,7 @@ from dotenv import load_dotenv
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from database import (
     compute_new_expiry,
@@ -39,6 +40,23 @@ SESSION_SECRET = os.getenv("SESSION_SECRET", "gympulse-dev-secret-change-me")
 SESSION_COOKIE = "gympulse_session"
 MEMBER_COOKIE = "gympulse_member_session"
 DAILY_REPORT_TIME = os.getenv("DAILY_REPORT_TIME", "07:00")
+
+
+_URL_RE = re.compile(r"(https?://|www\.|[a-zA-Z0-9-]+\.(com|in|org|net|io|co|xyz|app|dev|gg)\b)", re.IGNORECASE)
+_EMOJI_RE = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
+
+
+def _clean_text(value: str, field_label: str = "Field") -> str:
+    v = " ".join(value.strip().split())
+    if not v:
+        raise ValueError(f"{field_label} cannot be empty.")
+    if "<" in v or ">" in v:
+        raise ValueError(f"HTML tags are not allowed in {field_label}.")
+    if _URL_RE.search(v):
+        raise ValueError(f"Links or URLs are not allowed in {field_label}.")
+    if _EMOJI_RE.search(v):
+        raise ValueError(f"Emojis are not allowed in {field_label}.")
+    return v
 
 
 def _sign_session(owner_id: int) -> str:
@@ -227,6 +245,11 @@ class MemberCreate(BaseModel):
     payment_method: Literal["UPI", "Cash", "Card"] = "UPI"
     notes: str = ""
 
+    @field_validator("name")
+    @classmethod
+    def check_name(cls, v: str) -> str:
+        return _clean_text(v, "Name")
+
 
 class PaymentCreate(BaseModel):
     member_id: int
@@ -242,6 +265,11 @@ class MemberUpdate(BaseModel):
     email: str = ""
     notes: str = ""
 
+    @field_validator("name")
+    @classmethod
+    def check_name(cls, v: str) -> str:
+        return _clean_text(v, "Name")
+
 
 class LoginPayload(BaseModel):
     username: str = Field(..., min_length=1)
@@ -254,11 +282,31 @@ class OwnerRegisterPayload(BaseModel):
     username: str = Field(..., min_length=3, max_length=40)
     password: str = Field(..., min_length=4, max_length=80)
 
+    @field_validator("gym_name")
+    @classmethod
+    def check_gym_name(cls, v: str) -> str:
+        return _clean_text(v, "Gym Name")
+
+    @field_validator("owner_name")
+    @classmethod
+    def check_owner_name(cls, v: str) -> str:
+        return _clean_text(v, "Owner Name")
+
 
 class TrialLeadPayload(BaseModel):
     name: str = Field(..., min_length=2, max_length=80)
     phone: str = Field(..., min_length=7, max_length=20)
     goal: str = "General Fitness"
+
+    @field_validator("name")
+    @classmethod
+    def check_name(cls, v: str) -> str:
+        return _clean_text(v, "Name")
+
+    @field_validator("goal")
+    @classmethod
+    def check_goal(cls, v: str) -> str:
+        return _clean_text(v, "Goal")
 
 
 class MemberLoginPayload(BaseModel):
