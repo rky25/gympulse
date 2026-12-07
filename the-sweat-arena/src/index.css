@@ -1,14 +1,21 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 @layer base {
-  html {
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  html,
+  body {
+    font-family: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
 .font-serif-lux {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
 }
 
 .font-mono-lux {

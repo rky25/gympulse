@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import hmac
 import os
+import secrets
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -265,6 +266,19 @@ class MemberLoginPayload(BaseModel):
     pin: str = Field(..., min_length=4, max_length=20)
 
 
+class MemberOtpRequestPayload(BaseModel):
+    phone: str = Field(..., min_length=7, max_length=20)
+
+
+class MemberOtpVerifyPayload(BaseModel):
+    phone: str = Field(..., min_length=7, max_length=20)
+    otp: str = Field(..., min_length=4, max_length=8)
+
+
+# In-memory short-lived OTP store: {member_id: {"otp": "123456", "expires_at": datetime}}
+_MEMBER_OTPS: dict[int, dict] = {}
+
+
 class CsvImportPayload(BaseModel):
     csv_text: str = Field(..., min_length=5)
 
@@ -345,6 +359,90 @@ def create_trial_lead(payload: TrialLeadPayload) -> dict:
         )
         lead_id = cur.lastrowid
     return {"id": lead_id, "name": payload.name.strip(), "phone": clean_phone, "status": "new"}
+
+
+def _find_member_by_phone(phone: str) -> dict | None:
+    digits = "".join(ch for ch in phone if ch.isdigit())
+    if len(digits) < 7:
+        return None
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM members ORDER BY id DESC").fetchall()
+    for r in rows:
+        r_digits = "".join(ch for ch in r["phone"] if ch.isdigit())
+        if r_digits == digits or r_digits.endswith(digits[-10:]):
+            return dict(r)
+    return None
+
+
+@app.post("/api/auth/member-otp/request")
+def request_member_otp(payload: MemberOtpRequestPayload) -> dict:
+    matched = _find_member_by_phone(payload.phone)
+    if not matched:
+        raise HTTPException(
+            status_code=404,
+            detail="This mobile number is not registered. Please contact the front desk.",
+        )
+
+    otp = f"{secrets.randbelow(900000) + 100000}"
+    _MEMBER_OTPS[matched["id"]] = {
+        "otp": otp,
+        "expires_at": datetime.now() + timedelta(minutes=5),
+    }
+
+    # Log OTP dispatch (and send via WhatsApp/Email if configured)
+    from notifier import _log_notification, send_email, send_whatsapp_template
+
+    sent_channel = "demo"
+    ok_wa, _ = send_whatsapp_template(matched["phone"], matched["name"], f"OTP: {otp}", GYM_NAME)
+    if ok_wa:
+        sent_channel = "whatsapp"
+    elif matched.get("email"):
+        ok_em, _ = send_email(matched["email"], f"{GYM_NAME} Login Code", f"Your login code is {otp} (valid 5 mins).")
+        if ok_em:
+            sent_channel = "email"
+
+    _log_notification(
+        matched["owner_id"],
+        "member_otp",
+        f"{matched['name']} ({matched['phone']})",
+        sent_channel,
+        "sent" if sent_channel != "demo" else "logged",
+        f"Login OTP {otp} requested",
+    )
+
+    resp: dict = {
+        "sent": True,
+        "channel": sent_channel,
+        "message": f"6-digit code sent to {matched['phone']}",
+    }
+    if sent_channel == "demo":
+        resp["demo_otp"] = otp
+    return resp
+
+
+@app.post("/api/auth/member-otp/verify")
+def verify_member_otp(payload: MemberOtpVerifyPayload, response: Response) -> dict:
+    matched = _find_member_by_phone(payload.phone)
+    if not matched:
+        raise HTTPException(status_code=401, detail="Mobile number not registered.")
+
+    record = _MEMBER_OTPS.get(matched["id"])
+    if not record or datetime.now() > record["expires_at"]:
+        _MEMBER_OTPS.pop(matched["id"], None)
+        raise HTTPException(status_code=401, detail="Code expired. Please request a new code.")
+
+    if not hmac.compare_digest(payload.otp.strip(), record["otp"]):
+        raise HTTPException(status_code=401, detail="Incorrect verification code.")
+
+    _MEMBER_OTPS.pop(matched["id"], None)
+    response.set_cookie(
+        key=MEMBER_COOKIE,
+        value=_sign_member_session(matched["id"]),
+        httponly=True,
+        samesite="lax",
+        max_age=60 * 60 * 24 * 30,
+    )
+    return {"authenticated": True, "role": "member", "member_id": matched["id"], "name": matched["name"]}
 
 
 @app.post("/api/auth/member-login")

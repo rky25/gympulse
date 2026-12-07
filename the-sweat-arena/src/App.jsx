@@ -23,7 +23,7 @@ const SPACES = [
     label: "Strength Architecture",
     title: "The Iron Floor",
     desc: "Calibrated Olympic platforms, custom-milled racks, and zero-wait lifting bays bathed in architectural lighting.",
-    meta: "6 Power Racks  •  50kg Calibrated Plates  •  05:30 – 22:30",
+    meta: "6 Power Racks  •  50kg Calibrated Plates  •  05:30 – 21:30",
     crop: "object-center",
   },
   {
@@ -89,7 +89,7 @@ export default function App() {
   const [portalMode, setPortalMode] = useState("public");
   const [memberData, setMemberData] = useState(null);
   const [preloaderDone, setPreloaderDone] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem("sweat_arena_theme") || "daylight");
+  const [theme, setTheme] = useState(() => localStorage.getItem("sweat_arena_theme") || "midnight");
   const isDark = theme === "midnight";
 
   function toggleTheme() {
@@ -111,6 +111,8 @@ export default function App() {
   const [loginRole, setLoginRole] = useState("member");
   const [loginErr, setLoginErr] = useState("");
   const [loginForm, setLoginForm] = useState({ identifier: "", secret: "" });
+  const [otpSent, setOtpSent] = useState(false);
+  const [demoOtpHint, setDemoOtpHint] = useState("");
 
   useEffect(() => {
     const timer = setTimeout(() => setPreloaderDone(true), 1050);
@@ -165,16 +167,30 @@ export default function App() {
     setLoginErr("");
     try {
       if (loginRole === "member") {
-        const res = await fetch("/api/auth/member-login", {
+        if (!otpSent) {
+          const res = await fetch("/api/auth/member-otp/request", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone: loginForm.identifier }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Could not send code");
+          setOtpSent(true);
+          setDemoOtpHint(data.demo_otp ? `Demo Verification Code: ${data.demo_otp}` : data.message);
+          return;
+        }
+        const res = await fetch("/api/auth/member-otp/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: loginForm.identifier, pin: loginForm.secret }),
+          body: JSON.stringify({ phone: loginForm.identifier, otp: loginForm.secret }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Login failed");
+        if (!res.ok) throw new Error(data.detail || "Invalid code");
         const meRes = await fetch("/api/member/me");
         setMemberData(await meRes.json());
         setLoginOpen(false);
+        setOtpSent(false);
+        setDemoOtpHint("");
         setPortalMode("member");
       } else {
         const res = await fetch("/api/auth/login", {
@@ -193,25 +209,25 @@ export default function App() {
   }
 
   if (portalMode === "member" && memberData) {
-    return <MemberPortal member={memberData} onLogout={handleLogout} />;
+    return <MemberPortal member={memberData} isDark={isDark} onToggleTheme={toggleTheme} onLogout={handleLogout} />;
   }
 
   if (portalMode === "admin") {
-    return <AdminPortal onLogout={handleLogout} />;
+    return <AdminPortal isDark={isDark} onToggleTheme={toggleTheme} onLogout={handleLogout} />;
   }
 
   return (
     <div
-      className={`min-h-screen pb-20 transition-colors duration-300 md:pb-0 ${
+      className={`min-h-screen overflow-x-hidden pb-20 transition-colors duration-300 md:pb-0 ${
         isDark
-          ? "bg-[#050505] text-[#F5F3EE] selection:bg-[#C8B79F] selection:text-[#050505]"
-          : "bg-[#F7F5F0] text-[#111111] selection:bg-[#9A7B4F] selection:text-white"
+          ? "bg-[#050505] text-[#F5F3EE] selection:bg-[#E5C99B] selection:text-[#050505]"
+          : "bg-[#F7F5F0] text-[#111111] selection:bg-[#8C6D3F] selection:text-white"
       }`}
     >
       {/* Top Scroll Progress Hairline */}
       <motion.div
         style={{ scaleX }}
-        className="fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-[#9A7B4F]"
+        className="fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-[#8C6D3F]"
       />
 
       {/* Cinematic Luxury Preloader Curtain */}
@@ -259,14 +275,14 @@ export default function App() {
           </a>
 
           <nav
-            className={`hidden items-center gap-10 text-[11px] font-semibold uppercase tracking-[0.22em] md:flex ${
-              isDark ? "text-white/65" : "text-[#111111]/65"
+            className={`hidden items-center gap-10 text-xs font-semibold font-semibold uppercase tracking-[0.22em] md:flex ${
+              isDark ? "text-zinc-200" : "text-[#111111]/65"
             }`}
           >
-            <a href="#manifesto" className={`transition ${isDark ? "hover:text-[#C8B79F]" : "hover:text-[#9A7B4F]"}`}>Philosophy</a>
-            <a href="#spaces" className={`transition ${isDark ? "hover:text-[#C8B79F]" : "hover:text-[#9A7B4F]"}`}>Spaces</a>
-            <a href="#membership" className={`transition ${isDark ? "hover:text-[#C8B79F]" : "hover:text-[#9A7B4F]"}`}>Membership</a>
-            <a href="#club" className={`transition ${isDark ? "hover:text-[#C8B79F]" : "hover:text-[#9A7B4F]"}`}>The Club</a>
+            <a href="#manifesto" className={`transition ${isDark ? "hover:text-[#E5C99B]" : "hover:text-[#8C6D3F]"}`}>Philosophy</a>
+            <a href="#spaces" className={`transition ${isDark ? "hover:text-[#E5C99B]" : "hover:text-[#8C6D3F]"}`}>Spaces</a>
+            <a href="#membership" className={`transition ${isDark ? "hover:text-[#E5C99B]" : "hover:text-[#8C6D3F]"}`}>Membership</a>
+            <a href="#club" className={`transition ${isDark ? "hover:text-[#E5C99B]" : "hover:text-[#8C6D3F]"}`}>The Club</a>
           </nav>
 
           <div className="hidden items-center gap-4 md:flex">
@@ -276,8 +292,8 @@ export default function App() {
               aria-label="Toggle Theme"
               className={`grid h-9 w-9 place-items-center border transition ${
                 isDark
-                  ? "border-white/15 text-[#C8B79F] hover:border-[#C8B79F]"
-                  : "border-black/15 text-[#111111] hover:border-[#9A7B4F]"
+                  ? "border-white/15 text-[#E5C99B] hover:border-[#E5C99B]"
+                  : "border-black/15 text-[#111111] hover:border-[#8C6D3F]"
               }`}
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -287,7 +303,7 @@ export default function App() {
                 setLoginErr("");
                 setLoginOpen(true);
               }}
-              className={`text-[11px] font-semibold uppercase tracking-[0.2em] transition ${
+              className={`text-xs font-semibold font-semibold uppercase tracking-[0.2em] transition ${
                 isDark ? "text-white/75 hover:text-white" : "text-[#111111]/80 hover:text-[#111111]"
               }`}
             >
@@ -299,10 +315,10 @@ export default function App() {
                 setTrialErr("");
                 setTrialOpen(true);
               }}
-              className={`px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] transition ${
+              className={`px-5 py-2.5 text-xs font-semibold font-semibold uppercase tracking-[0.2em] transition ${
                 isDark
-                  ? "border border-[#C8B79F]/60 text-[#C8B79F] hover:bg-[#C8B79F] hover:text-[#050505]"
-                  : "bg-[#111111] text-[#F7F5F0] hover:bg-[#9A7B4F]"
+                  ? "border border-[#E5C99B]/60 text-[#E5C99B] hover:bg-[#E5C99B] hover:text-[#050505]"
+                  : "bg-[#111111] text-[#F7F5F0] hover:bg-[#8C6D3F]"
               }`}
             >
               Book Visit
@@ -314,7 +330,7 @@ export default function App() {
               onClick={toggleTheme}
               aria-label="Toggle Theme"
               className={`grid h-10 w-10 place-items-center border ${
-                isDark ? "border-white/15 text-[#C8B79F]" : "border-black/15 text-[#111111]"
+                isDark ? "border-white/15 text-[#E5C99B]" : "border-black/15 text-[#111111]"
               }`}
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -349,7 +365,7 @@ export default function App() {
                       setMobileMenu(false);
                       setLoginOpen(true);
                     }}
-                    className="min-h-[46px] border border-black/25 text-[11px] font-semibold uppercase tracking-[0.2em]"
+                    className="min-h-[46px] border border-black/25 text-xs font-semibold font-semibold uppercase tracking-[0.2em]"
                   >
                     Portal
                   </button>
@@ -359,7 +375,7 @@ export default function App() {
                       setTrialDone(false);
                       setTrialOpen(true);
                     }}
-                    className="min-h-[46px] bg-[#111111] text-[11px] font-semibold uppercase tracking-[0.2em] text-white"
+                    className="min-h-[46px] bg-[#111111] text-xs font-semibold font-semibold uppercase tracking-[0.2em] text-white"
                   >
                     Book Visit
                   </button>
@@ -378,7 +394,8 @@ export default function App() {
             alt="The Sweat Arena"
             className="animate-ken-burns h-full w-full object-cover opacity-85 brightness-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent" />
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-16 sm:px-10 sm:pb-24">
@@ -388,14 +405,14 @@ export default function App() {
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-3xl"
           >
-            <div className="font-mono-lux text-[11px] uppercase tracking-[0.3em] text-[#E6D3B3]">
-              Performance Club  •  Open 05:30 Daily  •  4.7★ Rated
+            <div className="font-mono-lux inline-block border border-[#E6D3B3]/35 bg-black/60 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.26em] text-[#F0DFC2] backdrop-blur-md">
+              Deoghar, Jharkhand  •  Open Until 9:30 PM  •  4.7★ Rated
             </div>
-            <h1 className="font-serif-lux mt-5 text-5xl font-medium leading-[0.98] tracking-tight text-white sm:text-7xl lg:text-[88px]">
+            <h1 className="font-serif-lux mt-5 text-4xl font-bold leading-[1.02] tracking-tight text-white drop-shadow-sm sm:text-7xl lg:text-[84px]">
               Where Discipline <br />
-              <span className="italic text-[#E6D3B3]">Becomes Luxury.</span>
+              <span className="font-light text-[#E5C99B]">Becomes Luxury.</span>
             </h1>
-            <p className="mt-6 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
+            <p className="mt-6 max-w-lg text-sm leading-relaxed text-zinc-200 sm:text-base">
               Architectural strength training, metabolic turf conditioning, and private coaching inside an uncompromising performance sanctuary.
             </p>
 
@@ -406,7 +423,7 @@ export default function App() {
                   setTrialErr("");
                   setTrialOpen(true);
                 }}
-                className="inline-flex min-h-[52px] items-center gap-3 bg-white px-8 text-[11px] font-bold uppercase tracking-[0.22em] text-[#111111] transition hover:bg-[#E6D3B3]"
+                className="inline-flex min-h-[52px] items-center gap-3 bg-white px-8 text-xs font-semibold font-bold uppercase tracking-[0.22em] text-[#111111] transition hover:bg-[#E6D3B3]"
               >
                 Request Private Trial <ArrowUpRight className="h-4 w-4" />
               </button>
@@ -415,7 +432,7 @@ export default function App() {
                   setLoginErr("");
                   setLoginOpen(true);
                 }}
-                className="inline-flex min-h-[52px] items-center border border-white/45 bg-black/25 px-7 text-[11px] font-semibold uppercase tracking-[0.22em] text-white backdrop-blur-sm transition hover:bg-white hover:text-[#111111]"
+                className="inline-flex min-h-[52px] items-center border border-white/45 bg-black/25 px-7 text-xs font-semibold font-semibold uppercase tracking-[0.22em] text-white backdrop-blur-sm transition hover:bg-white hover:text-[#111111]"
               >
                 Member &amp; Admin Portal
               </button>
@@ -424,7 +441,7 @@ export default function App() {
 
           <a
             href="#manifesto"
-            className="font-mono-lux mt-14 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-white/70 transition hover:text-[#E6D3B3]"
+            className="font-mono-lux mt-14 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.28em] text-white/70 transition hover:text-[#E6D3B3]"
           >
             <ArrowDown className="h-3.5 w-3.5" /> Scroll to Explore
           </a>
@@ -445,10 +462,10 @@ export default function App() {
           variants={slowReveal}
           className="mx-auto max-w-5xl px-5 text-center sm:px-10"
         >
-          <span className={`font-mono-lux text-[11px] uppercase tracking-[0.3em] ${isDark ? "text-[#C8B79F]" : "text-[#9A7B4F]"}`}>
+          <span className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.3em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
             The Manifesto
           </span>
-          <h2 className={`font-serif-lux mt-6 text-3xl font-medium leading-snug sm:text-5xl ${isDark ? "text-white" : "text-[#111111]"}`}>
+          <h2 className={`font-serif-lux mt-6 text-3xl font-bold leading-snug sm:text-5xl ${isDark ? "text-white" : "text-[#111111]"}`}>
             “Not a crowded commercial gym. A curated space for those who treat training as a daily ritual.”
           </h2>
           <div className={`mt-14 grid grid-cols-2 gap-px border sm:grid-cols-4 ${isDark ? "border-white/10 bg-white/10" : "border-black/15 bg-black/15"}`}>
@@ -459,8 +476,8 @@ export default function App() {
               { k: "05:30", v: "Morning Opening" },
             ].map((s) => (
               <div key={s.v} className={`px-4 py-8 ${isDark ? "bg-[#050505]" : "bg-white"}`}>
-                <div className={`font-serif-lux text-3xl font-semibold sm:text-4xl ${isDark ? "text-[#C8B79F]" : "text-[#9A7B4F]"}`}>{s.k}</div>
-                <div className={`font-mono-lux mt-2 text-[10px] uppercase tracking-[0.22em] ${isDark ? "text-white/55" : "text-[#111111]/60"}`}>{s.v}</div>
+                <div className={`font-serif-lux text-3xl font-semibold sm:text-4xl ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>{s.k}</div>
+                <div className={`font-mono-lux mt-2 text-xs font-semibold uppercase tracking-[0.22em] ${isDark ? "text-zinc-300" : "text-[#111111]/60"}`}>{s.v}</div>
               </div>
             ))}
           </div>
@@ -477,14 +494,14 @@ export default function App() {
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
           <div className={`mb-16 flex flex-col justify-between gap-4 border-b pb-8 md:flex-row md:items-end ${isDark ? "border-white/10" : "border-black/10"}`}>
             <div>
-              <span className={`font-mono-lux text-[11px] uppercase tracking-[0.3em] ${isDark ? "text-[#C8B79F]" : "text-[#9A7B4F]"}`}>
+              <span className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.3em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
                 Club Spaces
               </span>
-              <h2 className={`font-serif-lux mt-3 text-4xl font-medium sm:text-6xl ${isDark ? "text-white" : "text-[#111111]"}`}>
+              <h2 className={`font-serif-lux mt-3 text-4xl font-bold sm:text-6xl ${isDark ? "text-white" : "text-[#111111]"}`}>
                 Three Distinct Worlds
               </h2>
             </div>
-            <p className={`max-w-sm text-xs leading-relaxed ${isDark ? "text-white/60" : "text-[#111111]/60"}`}>
+            <p className={`max-w-sm text-sm font-medium leading-relaxed ${isDark ? "text-zinc-300" : "text-[#111111]/60"}`}>
               Designed around natural daylight, acoustic energy, and zero equipment bottlenecks.
             </p>
           </div>
@@ -507,14 +524,14 @@ export default function App() {
                   />
                 </div>
                 <div className={`lg:col-span-5 ${i % 2 === 1 ? "lg:order-1" : ""}`}>
-                  <div className={`font-mono-lux text-[11px] uppercase tracking-[0.28em] ${isDark ? "text-[#C8B79F]" : "text-[#9A7B4F]"}`}>
+                  <div className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.28em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
                     {sp.num} — {sp.label}
                   </div>
-                  <h3 className={`font-serif-lux mt-3 text-3xl font-medium sm:text-5xl ${isDark ? "text-white" : "text-[#111111]"}`}>
+                  <h3 className={`font-serif-lux mt-3 text-3xl font-bold sm:text-5xl ${isDark ? "text-white" : "text-[#111111]"}`}>
                     {sp.title}
                   </h3>
-                  <p className={`mt-4 text-sm leading-relaxed sm:text-base ${isDark ? "text-white/65" : "text-[#111111]/70"}`}>{sp.desc}</p>
-                  <div className={`font-mono-lux mt-6 border-t pt-5 text-[11px] uppercase tracking-[0.18em] ${isDark ? "border-white/10 text-white/50" : "border-black/10 text-[#111111]/55"}`}>
+                  <p className={`mt-4 text-sm leading-relaxed sm:text-base ${isDark ? "text-zinc-200" : "text-[#111111]/70"}`}>{sp.desc}</p>
+                  <div className={`font-mono-lux mt-6 border-t pt-5 text-xs font-semibold uppercase tracking-[0.18em] ${isDark ? "border-white/10 text-zinc-400" : "border-black/10 text-[#111111]/55"}`}>
                     {sp.meta}
                   </div>
                 </div>
@@ -540,10 +557,10 @@ export default function App() {
               variants={slowReveal}
               className="lg:col-span-7"
             >
-              <span className={`font-mono-lux text-[11px] uppercase tracking-[0.3em] ${isDark ? "text-[#C8B79F]" : "text-[#9A7B4F]"}`}>
+              <span className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.3em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
                 Daily Rhythm
               </span>
-              <h2 className={`font-serif-lux mt-3 text-4xl font-medium sm:text-5xl ${isDark ? "text-white" : "text-[#111111]"}`}>
+              <h2 className={`font-serif-lux mt-3 text-4xl font-bold sm:text-5xl ${isDark ? "text-white" : "text-[#111111]"}`}>
                 Club Sessions
               </h2>
 
@@ -556,10 +573,10 @@ export default function App() {
                     }`}
                   >
                     <div className="flex items-baseline gap-6">
-                      <span className={`font-mono-lux text-xs font-bold ${isDark ? "text-[#C8B79F]" : "text-[#9A7B4F]"}`}>{s.time}</span>
+                      <span className={`font-mono-lux text-xs font-bold ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>{s.time}</span>
                       <div>
                         <div className={`font-serif-lux text-xl sm:text-2xl ${isDark ? "text-white" : "text-[#111111]"}`}>{s.name}</div>
-                        <div className={`font-mono-lux mt-1 text-[10px] uppercase tracking-[0.2em] ${isDark ? "text-white/45" : "text-[#111111]/55"}`}>
+                        <div className={`font-mono-lux mt-1 text-xs font-semibold uppercase tracking-[0.2em] ${isDark ? "text-zinc-400" : "text-[#111111]/55"}`}>
                           {s.zone} • {s.intensity}
                         </div>
                       </div>
@@ -571,9 +588,9 @@ export default function App() {
                         setTrialErr("");
                         setTrialOpen(true);
                       }}
-                      className={`border px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] transition ${
+                      className={`border px-4 py-2 text-xs font-semibold font-semibold uppercase tracking-[0.2em] transition ${
                         isDark
-                          ? "border-white/20 text-white/80 hover:border-[#C8B79F] hover:text-[#C8B79F]"
+                          ? "border-white/20 text-white/80 hover:border-[#E5C99B] hover:text-[#E5C99B]"
                           : "border-black/20 text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-white"
                       }`}
                     >
@@ -592,10 +609,10 @@ export default function App() {
               variants={slowReveal}
               className="lg:col-span-5"
             >
-              <span className={`font-mono-lux text-[11px] uppercase tracking-[0.3em] ${isDark ? "text-[#C8B79F]" : "text-[#9A7B4F]"}`}>
+              <span className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.3em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
                 Leadership
               </span>
-              <h2 className={`font-serif-lux mt-3 text-4xl font-medium sm:text-5xl ${isDark ? "text-white" : "text-[#111111]"}`}>
+              <h2 className={`font-serif-lux mt-3 text-4xl font-bold sm:text-5xl ${isDark ? "text-white" : "text-[#111111]"}`}>
                 Master Coaches
               </h2>
 
@@ -605,16 +622,16 @@ export default function App() {
                     key={c.name}
                     className={`flex items-center justify-between border p-5 transition ${
                       isDark
-                        ? "border-white/10 bg-[#0A0A0A] hover:border-[#C8B79F]/40"
-                        : "border-black/10 bg-white hover:border-[#9A7B4F]"
+                        ? "border-white/10 bg-[#0A0A0A] hover:border-[#E5C99B]/40"
+                        : "border-black/10 bg-white hover:border-[#8C6D3F]"
                     }`}
                   >
                     <div>
-                      <div className={`font-mono-lux text-[10px] uppercase tracking-[0.22em] ${isDark ? "text-[#C8B79F]" : "text-[#9A7B4F]"}`}>
+                      <div className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.22em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
                         0{idx + 1} — {c.role}
                       </div>
                       <div className={`font-serif-lux mt-1 text-2xl ${isDark ? "text-white" : "text-[#111111]"}`}>{c.name}</div>
-                      <div className={`mt-1 text-xs ${isDark ? "text-white/50" : "text-[#111111]/60"}`}>{c.exp}</div>
+                      <div className={`mt-1 text-xs ${isDark ? "text-zinc-400" : "text-[#111111]/60"}`}>{c.exp}</div>
                     </div>
                     <ArrowUpRight className={`h-4 w-4 ${isDark ? "text-white/30" : "text-[#111111]/35"}`} />
                   </div>
@@ -635,13 +652,13 @@ export default function App() {
             variants={slowReveal}
             className="mb-14 max-w-2xl"
           >
-            <span className="font-mono-lux text-[11px] uppercase tracking-[0.3em] text-[#C8B79F]">
+            <span className="font-mono-lux text-xs font-semibold uppercase tracking-[0.3em] text-[#E5C99B]">
               Membership Privileges
             </span>
-            <h2 className="font-serif-lux mt-3 text-4xl font-medium text-white sm:text-6xl">
+            <h2 className="font-serif-lux mt-3 text-4xl font-bold text-white sm:text-6xl">
               Transparent Tiers
             </h2>
-            <p className="mt-4 text-sm text-white/60">
+            <p className="mt-4 text-sm text-zinc-300">
               Renewing early automatically queues your new cycle after your current expiry date—preserving every single day.
             </p>
           </motion.div>
@@ -656,25 +673,25 @@ export default function App() {
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-lux text-[10px] uppercase tracking-[0.25em] text-[#C8B79F]">
+                    <span className="font-mono-lux text-xs font-semibold uppercase tracking-[0.25em] text-[#E5C99B]">
                       {tier.duration}
                     </span>
                     {tier.featured && (
-                      <span className="border border-[#C8B79F]/40 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#C8B79F]">
+                      <span className="border border-[#E5C99B]/40 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#E5C99B]">
                         Signature
                       </span>
                     )}
                   </div>
-                  <h3 className="font-serif-lux mt-3 text-2xl font-medium text-white">{tier.name}</h3>
+                  <h3 className="font-serif-lux mt-3 text-2xl font-bold text-white">{tier.name}</h3>
                   <div className="font-serif-lux mt-6 text-4xl font-semibold text-white">{tier.price}</div>
-                  <div className="font-mono-lux mt-1 text-[10px] uppercase tracking-[0.18em] text-white/50">
+                  <div className="font-mono-lux mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
                     {tier.note}
                   </div>
 
-                  <ul className="mt-8 space-y-3 border-t border-white/10 pt-6 text-xs leading-relaxed text-white/75">
+                  <ul className="mt-8 space-y-3 border-t border-white/10 pt-6 text-sm font-medium leading-relaxed text-white/75">
                     {tier.perks.map((p) => (
                       <li key={p} className="flex items-start gap-2.5">
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C8B79F]" />
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E5C99B]" />
                         <span>{p}</span>
                       </li>
                     ))}
@@ -687,10 +704,10 @@ export default function App() {
                     setTrialErr("");
                     setTrialOpen(true);
                   }}
-                  className={`mt-10 min-h-[48px] w-full text-[11px] font-semibold uppercase tracking-[0.22em] transition ${
+                  className={`mt-10 min-h-[48px] w-full text-xs font-semibold font-semibold uppercase tracking-[0.22em] transition ${
                     tier.featured
-                      ? "bg-[#C8B79F] text-[#050505] hover:bg-white"
-                      : "border border-white/20 text-white hover:border-[#C8B79F] hover:text-[#C8B79F]"
+                      ? "bg-[#E5C99B] text-[#050505] hover:bg-white"
+                      : "border border-white/20 text-white hover:border-[#E5C99B] hover:text-[#E5C99B]"
                   }`}
                 >
                   Apply for {tier.duration}
@@ -711,18 +728,29 @@ export default function App() {
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
           <div className="grid gap-10 md:grid-cols-3">
             <div>
-              <div className={`font-mono-lux text-[10px] uppercase tracking-[0.25em] ${isDark ? "text-[#C8B79F]" : "text-[#9A7B4F]"}`}>
+              <div className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.25em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
                 Club Hours
               </div>
-              <p className={`mt-3 text-sm font-medium ${isDark ? "text-white/80" : "text-[#111111]"}`}>Mon – Sat: 05:30 AM – 10:30 PM</p>
-              <p className={`mt-1 text-sm ${isDark ? "text-white/55" : "text-[#111111]/65"}`}>Sunday: 07:00 AM – 01:00 PM</p>
+              <p className={`mt-3 text-sm font-bold ${isDark ? "text-white/80" : "text-[#111111]"}`}>Open Daily • Closes 9:30 PM</p>
+              <p className={`mt-1 text-sm ${isDark ? "text-zinc-300" : "text-[#111111]/65"}`}>Morning &amp; Evening Sessions</p>
             </div>
             <div>
-              <div className={`font-mono-lux text-[10px] uppercase tracking-[0.25em] ${isDark ? "text-[#C8B79F]" : "text-[#9A7B4F]"}`}>
+              <div className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.25em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
                 Location
               </div>
-              <p className={`mt-3 text-sm font-medium ${isDark ? "text-white/80" : "text-[#111111]"}`}>The Sweat Arena Performance Club</p>
-              <p className={`mt-1 text-sm ${isDark ? "text-white/55" : "text-[#111111]/65"}`}>Automated Member &amp; Renewal Concierge</p>
+              <p className={`mt-3 text-sm font-bold ${isDark ? "text-white/80" : "text-[#111111]"}`}>
+                Police Station, Deoghar - Sarwan Rd, near New Kunda, Karnibad, Deoghar, Jharkhand 814143
+              </p>
+              <a
+                href="https://share.google/FjlOYXryLZPgb58ua"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4 transition ${
+                  isDark ? "text-[#E5C99B] hover:text-white" : "text-[#8C6D3F] hover:text-[#111111]"
+                }`}
+              >
+                Open in Google Maps <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
             </div>
             <div className="flex flex-wrap items-start gap-3 md:justify-end">
               <button
@@ -730,8 +758,8 @@ export default function App() {
                   setTrialDone(false);
                   setTrialOpen(true);
                 }}
-                className={`min-h-[46px] px-6 text-[11px] font-bold uppercase tracking-[0.2em] transition ${
-                  isDark ? "bg-[#F5F3EE] text-[#050505] hover:bg-[#C8B79F]" : "bg-[#111111] text-white hover:bg-[#9A7B4F]"
+                className={`min-h-[46px] px-6 text-xs font-semibold font-bold uppercase tracking-[0.2em] transition ${
+                  isDark ? "bg-[#F5F3EE] text-[#050505] hover:bg-[#E5C99B]" : "bg-[#111111] text-white hover:bg-[#8C6D3F]"
                 }`}
               >
                 Book Trial
@@ -741,8 +769,8 @@ export default function App() {
                   setLoginErr("");
                   setLoginOpen(true);
                 }}
-                className={`min-h-[46px] border px-6 text-[11px] font-semibold uppercase tracking-[0.2em] transition ${
-                  isDark ? "border-white/25 text-white hover:border-[#C8B79F]" : "border-black/25 text-[#111111] hover:border-[#111111]"
+                className={`min-h-[46px] border px-6 text-xs font-semibold font-semibold uppercase tracking-[0.2em] transition ${
+                  isDark ? "border-white/25 text-white hover:border-[#E5C99B]" : "border-black/25 text-[#111111] hover:border-[#111111]"
                 }`}
               >
                 Member / Admin Portal
@@ -750,12 +778,12 @@ export default function App() {
             </div>
           </div>
 
-          <div className={`font-serif-lux mt-16 border-t pt-8 text-center text-4xl tracking-[0.18em] sm:text-7xl ${isDark ? "border-white/10 text-white/20" : "border-black/10 text-[#111111]/20"}`}>
+          <div className={`font-serif-lux mt-16 border-t pt-8 text-center text-2xl tracking-[0.16em] sm:text-6xl lg:text-7xl ${isDark ? "border-white/10 text-white/20" : "border-black/10 text-[#111111]/20"}`}>
             THE SWEAT ARENA
           </div>
-          <div className={`font-mono-lux mt-6 flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase tracking-[0.22em] ${isDark ? "text-white/40" : "text-[#111111]/55"}`}>
+          <div className={`font-mono-lux mt-6 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.22em] ${isDark ? "text-white/40" : "text-[#111111]/55"}`}>
             <span>© {new Date().getFullYear()} The Sweat Arena</span>
-            <a href="#top" className={`inline-flex items-center gap-1.5 transition ${isDark ? "text-white/60 hover:text-[#C8B79F]" : "text-[#111111]/75 hover:text-[#9A7B4F]"}`}>
+            <a href="#top" className={`inline-flex items-center gap-1.5 transition ${isDark ? "text-zinc-300 hover:text-[#E5C99B]" : "text-[#111111]/75 hover:text-[#8C6D3F]"}`}>
               Back to Top <ArrowUp className="h-3 w-3" />
             </a>
           </div>
@@ -764,7 +792,7 @@ export default function App() {
 
       {/* Mobile Sticky Luxury Action Bar */}
       <div
-        className={`fixed bottom-0 left-0 right-0 z-40 grid grid-cols-2 border-t backdrop-blur-xl md:hidden ${
+        className={`fixed bottom-0 left-0 right-0 z-40 grid grid-cols-2 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden ${
           isDark ? "border-white/15 bg-[#050505]/95" : "border-black/15 bg-white/95"
         }`}
       >
@@ -773,7 +801,7 @@ export default function App() {
             setLoginErr("");
             setLoginOpen(true);
           }}
-          className={`min-h-[54px] border-r text-[11px] font-semibold uppercase tracking-[0.22em] ${
+          className={`min-h-[54px] border-r text-xs font-semibold font-semibold uppercase tracking-[0.22em] ${
             isDark ? "border-white/15 text-white" : "border-black/15 text-[#111111]"
           }`}
         >
@@ -785,8 +813,8 @@ export default function App() {
             setTrialErr("");
             setTrialOpen(true);
           }}
-          className={`min-h-[54px] text-[11px] font-bold uppercase tracking-[0.22em] ${
-            isDark ? "bg-[#C8B79F] text-[#050505]" : "bg-[#111111] text-white"
+          className={`min-h-[54px] text-xs font-semibold font-bold uppercase tracking-[0.22em] ${
+            isDark ? "bg-[#E5C99B] text-[#050505]" : "bg-[#111111] text-white"
           }`}
         >
           Book Trial
@@ -812,26 +840,26 @@ export default function App() {
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="font-mono-lux text-[10px] uppercase tracking-[0.25em] text-[#C8B79F]">
+                  <span className="font-mono-lux text-xs font-semibold uppercase tracking-[0.25em] text-[#E5C99B]">
                     Private Visit
                   </span>
-                  <h3 className="font-serif-lux mt-1 text-3xl font-medium">Request a Trial</h3>
+                  <h3 className="font-serif-lux mt-1 text-3xl font-bold">Request a Trial</h3>
                 </div>
-                <button onClick={() => setTrialOpen(false)} className="p-1 text-white/50 hover:text-white">
+                <button onClick={() => setTrialOpen(false)} className="p-1 text-zinc-400 hover:text-white">
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
               {trialDone ? (
-                <div className="mt-6 border border-[#C8B79F]/30 bg-[#11100E] p-6 text-center">
-                  <Check className="mx-auto h-7 w-7 text-[#C8B79F]" />
+                <div className="mt-6 border border-[#E5C99B]/30 bg-[#11100E] p-6 text-center">
+                  <Check className="mx-auto h-7 w-7 text-[#E5C99B]" />
                   <h4 className="font-serif-lux mt-3 text-2xl">Invitation Confirmed</h4>
-                  <p className="mt-2 text-xs leading-relaxed text-white/65">
+                  <p className="mt-2 text-sm font-medium leading-relaxed text-zinc-200">
                     Your inquiry is saved with our concierge. We will reach out to {trialData.phone} shortly.
                   </p>
                   <button
                     onClick={() => setTrialOpen(false)}
-                    className="mt-5 min-h-[46px] w-full bg-[#C8B79F] text-[11px] font-bold uppercase tracking-[0.22em] text-[#050505]"
+                    className="mt-5 min-h-[46px] w-full bg-[#E5C99B] text-xs font-semibold font-bold uppercase tracking-[0.22em] text-[#050505]"
                   >
                     Close
                   </button>
@@ -845,7 +873,7 @@ export default function App() {
                     placeholder="Full Name *"
                     value={trialData.name}
                     onChange={(e) => setTrialData({ ...trialData, name: e.target.value })}
-                    className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#C8B79F]"
+                    className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#E5C99B]"
                   />
                   <input
                     type="tel"
@@ -853,12 +881,12 @@ export default function App() {
                     placeholder="Mobile Number *"
                     value={trialData.phone}
                     onChange={(e) => setTrialData({ ...trialData, phone: e.target.value })}
-                    className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#C8B79F]"
+                    className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#E5C99B]"
                   />
                   <select
                     value={trialData.goal}
                     onChange={(e) => setTrialData({ ...trialData, goal: e.target.value })}
-                    className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#C8B79F]"
+                    className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#E5C99B]"
                   >
                     <option>Strength &amp; Architecture</option>
                     <option>Metabolic Conditioning</option>
@@ -866,7 +894,7 @@ export default function App() {
                   </select>
                   <button
                     type="submit"
-                    className="min-h-[50px] w-full bg-[#C8B79F] text-[11px] font-bold uppercase tracking-[0.22em] text-[#050505] transition hover:bg-white"
+                    className="min-h-[50px] w-full bg-[#E5C99B] text-xs font-semibold font-bold uppercase tracking-[0.22em] text-[#050505] transition hover:bg-white"
                   >
                     Confirm Request
                   </button>
@@ -896,12 +924,12 @@ export default function App() {
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="font-mono-lux text-[10px] uppercase tracking-[0.25em] text-[#C8B79F]">
+                  <span className="font-mono-lux text-xs font-semibold uppercase tracking-[0.25em] text-[#E5C99B]">
                     The Sweat Arena
                   </span>
-                  <h3 className="font-serif-lux mt-1 text-3xl font-medium">Club Portal</h3>
+                  <h3 className="font-serif-lux mt-1 text-3xl font-bold">Club Portal</h3>
                 </div>
-                <button onClick={() => setLoginOpen(false)} className="p-1 text-white/50 hover:text-white">
+                <button onClick={() => setLoginOpen(false)} className="p-1 text-zinc-400 hover:text-white">
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -912,10 +940,12 @@ export default function App() {
                   onClick={() => {
                     setLoginRole("member");
                     setLoginErr("");
+                    setOtpSent(false);
+                    setDemoOtpHint("");
                     setLoginForm({ identifier: "", secret: "" });
                   }}
-                  className={`flex min-h-[42px] items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
-                    loginRole === "member" ? "bg-[#C8B79F] text-[#050505]" : "text-white/60"
+                  className={`flex min-h-[42px] items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] transition ${
+                    loginRole === "member" ? "bg-[#E5C99B] text-[#050505]" : "text-zinc-300"
                   }`}
                 >
                   <User className="h-3.5 w-3.5" /> Member
@@ -925,10 +955,12 @@ export default function App() {
                   onClick={() => {
                     setLoginRole("admin");
                     setLoginErr("");
+                    setOtpSent(false);
+                    setDemoOtpHint("");
                     setLoginForm({ identifier: "", secret: "" });
                   }}
-                  className={`flex min-h-[42px] items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
-                    loginRole === "admin" ? "bg-[#C8B79F] text-[#050505]" : "text-white/60"
+                  className={`flex min-h-[42px] items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] transition ${
+                    loginRole === "admin" ? "bg-[#E5C99B] text-[#050505]" : "text-zinc-300"
                   }`}
                 >
                   <ShieldCheck className="h-3.5 w-3.5" /> Admin
@@ -937,29 +969,81 @@ export default function App() {
 
               <form onSubmit={handleLoginSubmit} className="mt-5 space-y-4">
                 {loginErr && <div className="border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300">{loginErr}</div>}
-                <input
-                  type={loginRole === "member" ? "tel" : "text"}
-                  required
-                  placeholder={loginRole === "member" ? "Registered Mobile (e.g. 9876543210)" : "Owner Username (admin)"}
-                  value={loginForm.identifier}
-                  onChange={(e) => setLoginForm({ ...loginForm, identifier: e.target.value })}
-                  className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#C8B79F]"
-                />
-                <input
-                  type="password"
-                  required
-                  placeholder={loginRole === "member" ? "4-Digit PIN (last 4 digits)" : "Password (gym1234)"}
-                  value={loginForm.secret}
-                  onChange={(e) => setLoginForm({ ...loginForm, secret: e.target.value })}
-                  className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#C8B79F]"
-                />
-                <button
-                  type="submit"
-                  className="flex min-h-[50px] w-full items-center justify-center gap-2 bg-[#F5F3EE] text-[11px] font-bold uppercase tracking-[0.22em] text-[#050505] transition hover:bg-[#C8B79F]"
-                >
-                  <Lock className="h-3.5 w-3.5" />
-                  {loginRole === "member" ? "Enter Member Portal" : "Enter Admin CRM"}
-                </button>
+                {loginRole === "member" ? (
+                  <>
+                    <input
+                      type="tel"
+                      required
+                      disabled={otpSent}
+                      placeholder="Registered Mobile (e.g. 9876543210)"
+                      value={loginForm.identifier}
+                      onChange={(e) => setLoginForm({ ...loginForm, identifier: e.target.value })}
+                      className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#E5C99B] disabled:opacity-60"
+                    />
+                    {otpSent && (
+                      <>
+                        {demoOtpHint && (
+                          <div className="border border-[#E5C99B]/40 bg-[#11100E] p-3 font-mono-lux text-xs font-semibold text-[#E5C99B]">
+                            {demoOtpHint}
+                          </div>
+                        )}
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          required
+                          placeholder="Enter 6-Digit Code"
+                          value={loginForm.secret}
+                          onChange={(e) => setLoginForm({ ...loginForm, secret: e.target.value })}
+                          className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base tracking-[0.25em] text-white outline-none focus:border-[#E5C99B]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOtpSent(false);
+                            setDemoOtpHint("");
+                            setLoginForm({ ...loginForm, secret: "" });
+                          }}
+                          className="text-xs font-semibold text-[#E5C99B] underline underline-offset-4"
+                        >
+                          Change Mobile Number
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="submit"
+                      className="flex min-h-[50px] w-full items-center justify-center gap-2 bg-[#F5F3EE] text-xs font-bold uppercase tracking-[0.22em] text-[#050505] transition hover:bg-[#E5C99B]"
+                    >
+                      <Lock className="h-3.5 w-3.5" />
+                      {otpSent ? "Verify Code & Sign In" : "Send Verification Code"}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Owner Username (admin)"
+                      value={loginForm.identifier}
+                      onChange={(e) => setLoginForm({ ...loginForm, identifier: e.target.value })}
+                      className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#E5C99B]"
+                    />
+                    <input
+                      type="password"
+                      required
+                      placeholder="Password (gym1234)"
+                      value={loginForm.secret}
+                      onChange={(e) => setLoginForm({ ...loginForm, secret: e.target.value })}
+                      className="min-h-[48px] w-full border border-white/15 bg-black px-3.5 text-base text-white outline-none focus:border-[#E5C99B]"
+                    />
+                    <button
+                      type="submit"
+                      className="flex min-h-[50px] w-full items-center justify-center gap-2 bg-[#F5F3EE] text-xs font-bold uppercase tracking-[0.22em] text-[#050505] transition hover:bg-[#E5C99B]"
+                    >
+                      <Lock className="h-3.5 w-3.5" />
+                      Enter Admin CRM
+                    </button>
+                  </>
+                )}
               </form>
             </motion.div>
           </motion.div>
