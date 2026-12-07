@@ -256,6 +256,37 @@ def test_rejects_emojis_links_and_html_tags(client: httpx.Client):
         r = client.post("/api/members", json={"name": bad_name, "phone": "9876500002", "months_paid": 0})
         assert r.status_code == 422
 
-    # CSV import also safely skips invalid/malicious rows? No, let's verify clean normal name works
+    # Clean normal name works
     ok = client.post("/api/members", json={"name": "Clean Name", "phone": "9876500003", "months_paid": 0})
     assert ok.status_code == 201
+
+
+def test_adversarial_qa_edge_cases(client: httpx.Client):
+    # SQL injection attempt on login must fail safely with 401
+    sqli = client.post("/api/auth/login", json={"username": "' OR '1'='1", "password": "' OR '1'='1"})
+    assert sqli.status_code == 401
+
+    assert _login_admin(client).status_code == 200
+
+    # SQL injection attempt in member search must return [] without 500 error
+    srch = client.get("/api/members/search?q='; DROP TABLE members; --")
+    assert srch.status_code == 200
+    assert srch.json() == []
+
+    # Negative payment amount or invalid months rejected with 422
+    neg = client.post("/api/payments", json={"member_id": 1, "months_paid": 1, "amount": -500})
+    assert neg.status_code == 422
+    zero_m = client.post("/api/payments", json={"member_id": 1, "months_paid": 0, "amount": 500})
+    assert zero_m.status_code == 422
+    huge_m = client.post("/api/payments", json={"member_id": 1, "months_paid": 999, "amount": 500})
+    assert huge_m.status_code == 422
+
+    # Invalid date format returns 400 cleanly (never 500)
+    bad_date = client.post("/api/members", json={"name": "Date Test", "phone": "9876500099", "join_date": "not-a-date"})
+    assert bad_date.status_code == 400
+
+    # CSV import skips rows containing emojis or URLs
+    csv_bad = "name,phone,expiry_date\nSpam https://evil.com,9876500088,2026-12-31\nEmoji 🔥,9876500077,2026-12-31"
+    imp = client.post("/api/members/import-csv", json={"csv_text": csv_bad})
+    assert imp.status_code == 200
+    assert imp.json() == {"added": 0, "skipped": 2}

@@ -614,7 +614,12 @@ def create_member(payload: MemberCreate, owner: dict = Depends(require_owner)) -
     if len(clean_phone) < 7:
         raise HTTPException(status_code=400, detail="Enter a valid mobile number.")
 
-    join_d = date.fromisoformat(payload.join_date) if payload.join_date else date.today()
+    join_d = date.today()
+    if payload.join_date:
+        try:
+            join_d = date.fromisoformat(payload.join_date)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid join date format (use YYYY-MM-DD).")
     expiry_str = compute_new_expiry(None, payload.months_paid, join_d) if payload.months_paid > 0 else None
     now_iso = datetime.now().isoformat(timespec="seconds")
 
@@ -700,7 +705,12 @@ def get_member_detail(member_id: int, owner: dict = Depends(require_owner)) -> d
 @app.post("/api/payments", status_code=201)
 def record_payment(payload: PaymentCreate, owner: dict = Depends(require_owner)) -> dict:
     oid = owner["id"]
-    paid_d = date.fromisoformat(payload.paid_at) if payload.paid_at else date.today()
+    paid_d = date.today()
+    if payload.paid_at:
+        try:
+            paid_d = date.fromisoformat(payload.paid_at)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid payment date format (use YYYY-MM-DD).")
     with get_conn() as conn:
         row = conn.execute(
             "SELECT * FROM members WHERE id = ? AND owner_id = ?",
@@ -863,6 +873,11 @@ def import_members_csv(payload: CsvImportPayload, owner: dict = Depends(require_
             phone = "".join(ch for ch in (norm.get("phone") or norm.get("mobile") or "") if ch.isdigit() or ch == "+")
             expiry = norm.get("expiry_date") or norm.get("expiry") or ""
             if not name or len(phone) < 7:
+                skipped += 1
+                continue
+            try:
+                name = _clean_text(name, "Name")
+            except ValueError:
                 skipped += 1
                 continue
             exp_val = expiry if len(expiry) == 10 else None
