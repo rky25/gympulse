@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+  }
+}
+
+.font-serif-lux {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-mono-lux {
+  font-family: "Space Mono", monospace;
+}
+
+@keyframes slowZoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+.animate-ken-burns {
+  animation: slowZoom 18s ease-in-out infinite alternate;
+}

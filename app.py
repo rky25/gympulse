@@ -32,9 +32,11 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
-GYM_NAME = os.getenv("GYM_NAME", "IronPulse Fitness")
+REACT_DIST_DIR = BASE_DIR / "the-sweat-arena" / "dist"
+GYM_NAME = os.getenv("GYM_NAME", "The Sweat Arena")
 SESSION_SECRET = os.getenv("SESSION_SECRET", "gympulse-dev-secret-change-me")
 SESSION_COOKIE = "gympulse_session"
+MEMBER_COOKIE = "gympulse_member_session"
 DAILY_REPORT_TIME = os.getenv("DAILY_REPORT_TIME", "07:00")
 
 
@@ -76,6 +78,33 @@ def _set_session_cookie(response: Response, owner_id: int) -> None:
         samesite="lax",
         max_age=60 * 60 * 24 * 30,
     )
+
+
+def _sign_member_session(member_id: int) -> str:
+    payload = f"m:{member_id}"
+    sig = hmac.new(SESSION_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return f"{member_id}:{sig}"
+
+
+def _verify_member_session(token: str | None) -> dict | None:
+    if not token or ":" not in token:
+        return None
+    mid_str, sig = token.split(":", 1)
+    if not mid_str.isdigit():
+        return None
+    expected = hmac.new(SESSION_SECRET.encode(), f"m:{mid_str}".encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(sig, expected):
+        return None
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM members WHERE id = ?", (int(mid_str),)).fetchone()
+    return dict(row) if row else None
+
+
+def require_member(gympulse_member_session: str | None = Cookie(default=None)) -> dict:
+    member = _verify_member_session(gympulse_member_session)
+    if not member:
+        raise HTTPException(status_code=401, detail="Member authentication required.")
+    return member
 
 
 def run_morning_automation(force: bool = False, target_owner_id: int | None = None) -> dict:
@@ -183,6 +212,8 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="GymPulse Automation API", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+if (REACT_DIST_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=REACT_DIST_DIR / "assets"), name="react-assets")
 
 
 class MemberCreate(BaseModel):
@@ -221,6 +252,21 @@ class OwnerRegisterPayload(BaseModel):
     owner_name: str = Field(..., min_length=2, max_length=80)
     username: str = Field(..., min_length=3, max_length=40)
     password: str = Field(..., min_length=4, max_length=80)
+
+
+class TrialLeadPayload(BaseModel):
+    name: str = Field(..., min_length=2, max_length=80)
+    phone: str = Field(..., min_length=7, max_length=20)
+    goal: str = "General Fitness"
+
+
+class MemberLoginPayload(BaseModel):
+    phone: str = Field(..., min_length=7, max_length=20)
+    pin: str = Field(..., min_length=4, max_length=20)
+
+
+class CsvImportPayload(BaseModel):
+    csv_text: str = Field(..., min_length=5)
 
 
 @app.post("/api/auth/register", status_code=201)
@@ -279,7 +325,77 @@ def login(payload: LoginPayload, response: Response) -> dict:
 @app.post("/api/auth/logout")
 def logout(response: Response) -> dict:
     response.delete_cookie(SESSION_COOKIE)
+    response.delete_cookie(MEMBER_COOKIE)
     return {"authenticated": False}
+
+
+@app.post("/api/public/trial", status_code=201)
+def create_trial_lead(payload: TrialLeadPayload) -> dict:
+    clean_phone = "".join(ch for ch in payload.phone if ch.isdigit() or ch == "+")
+    if len(clean_phone) < 7:
+        raise HTTPException(status_code=400, detail="Enter a valid mobile number.")
+    now_iso = datetime.now().isoformat(timespec="seconds")
+    with get_conn() as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO leads (owner_id, name, phone, goal, status, created_at)
+            VALUES (1, ?, ?, ?, 'new', ?)
+            """,
+            (payload.name.strip(), clean_phone, payload.goal.strip(), now_iso),
+        )
+        lead_id = cur.lastrowid
+    return {"id": lead_id, "name": payload.name.strip(), "phone": clean_phone, "status": "new"}
+
+
+@app.post("/api/auth/member-login")
+def member_login(payload: MemberLoginPayload, response: Response) -> dict:
+    digits = "".join(ch for ch in payload.phone if ch.isdigit())
+    if len(digits) < 7:
+        raise HTTPException(status_code=400, detail="Enter a valid mobile number.")
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM members ORDER BY id DESC").fetchall()
+    matched = None
+    for r in rows:
+        r_digits = "".join(ch for ch in r["phone"] if ch.isdigit())
+        if r_digits == digits or r_digits.endswith(digits[-10:]):
+            matched = dict(r)
+            break
+    if not matched:
+        raise HTTPException(status_code=401, detail="Mobile number not found. Contact front desk.")
+
+    pin_ok = False
+    if matched.get("pin_hash"):
+        pin_ok = verify_password(payload.pin, matched["pin_hash"])
+    else:
+        default_pin = "".join(ch for ch in matched["phone"] if ch.isdigit())[-4:]
+        pin_ok = hmac.compare_digest(payload.pin.strip(), default_pin)
+
+    if not pin_ok:
+        raise HTTPException(status_code=401, detail="Incorrect PIN. Default PIN is last 4 digits of your mobile.")
+
+    response.set_cookie(
+        key=MEMBER_COOKIE,
+        value=_sign_member_session(matched["id"]),
+        httponly=True,
+        samesite="lax",
+        max_age=60 * 60 * 24 * 30,
+    )
+    return {"authenticated": True, "role": "member", "member_id": matched["id"], "name": matched["name"]}
+
+
+@app.get("/api/member/me")
+def get_member_portal(member: dict = Depends(require_member)) -> dict:
+    with get_conn() as conn:
+        owner = conn.execute("SELECT gym_name FROM owners WHERE id = ?", (member["owner_id"],)).fetchone()
+        payments = conn.execute(
+            "SELECT * FROM payments WHERE member_id = ? ORDER BY paid_at DESC, id DESC",
+            (member["id"],),
+        ).fetchall()
+    data = enrich_member(member)
+    data.pop("pin_hash", None)
+    data["gym_name"] = owner["gym_name"] if owner else GYM_NAME
+    data["payments"] = [dict(p) for p in payments]
+    return data
 
 
 @app.get("/api/auth/me")
@@ -295,6 +411,9 @@ def auth_me(gympulse_session: str | None = Cookie(default=None)) -> dict:
 
 @app.get("/")
 def serve_home() -> FileResponse:
+    react_index = REACT_DIST_DIR / "index.html"
+    if react_index.exists():
+        return FileResponse(react_index)
     return FileResponse(STATIC_DIR / "index.html")
 
 
@@ -539,3 +658,79 @@ def get_automation_logs(owner: dict = Depends(require_owner)) -> list[dict]:
             (owner["id"],),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+@app.get("/api/leads")
+def get_leads(owner: dict = Depends(require_owner)) -> list[dict]:
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM leads WHERE owner_id = ? ORDER BY id DESC LIMIT 100",
+            (owner["id"],),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.post("/api/leads/{lead_id}/convert")
+def convert_lead_to_member(lead_id: int, owner: dict = Depends(require_owner)) -> dict:
+    oid = owner["id"]
+    now_iso = datetime.now().isoformat(timespec="seconds")
+    today_iso = date.today().isoformat()
+    with get_conn() as conn:
+        lead = conn.execute("SELECT * FROM leads WHERE id = ? AND owner_id = ?", (lead_id, oid)).fetchone()
+        if not lead:
+            raise HTTPException(status_code=404, detail="Lead not found.")
+        existing = conn.execute(
+            "SELECT * FROM members WHERE owner_id = ? AND phone = ?",
+            (oid, lead["phone"]),
+        ).fetchone()
+        if existing:
+            conn.execute("UPDATE leads SET status = 'converted' WHERE id = ?", (lead_id,))
+            return enrich_member(existing)
+        default_pin = "".join(ch for ch in lead["phone"] if ch.isdigit())[-4:] or "1234"
+        cur = conn.execute(
+            """
+            INSERT INTO members (owner_id, name, phone, email, pin_hash, join_date, expiry_date, notes, created_at)
+            VALUES (?, ?, ?, '', ?, ?, NULL, ?, ?)
+            """,
+            (oid, lead["name"], lead["phone"], hash_password(default_pin), today_iso, f"Trial Goal: {lead['goal']}", now_iso),
+        )
+        conn.execute("UPDATE leads SET status = 'converted' WHERE id = ?", (lead_id,))
+        row = conn.execute("SELECT * FROM members WHERE id = ?", (cur.lastrowid,)).fetchone()
+        return enrich_member(row)
+
+
+@app.post("/api/members/import-csv")
+def import_members_csv(payload: CsvImportPayload, owner: dict = Depends(require_owner)) -> dict:
+    import csv
+    import io
+
+    oid = owner["id"]
+    now_iso = datetime.now().isoformat(timespec="seconds")
+    today_iso = date.today().isoformat()
+    reader = csv.DictReader(io.StringIO(payload.csv_text.strip()))
+    added = 0
+    skipped = 0
+    with get_conn() as conn:
+        for row in reader:
+            norm = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
+            name = norm.get("name") or norm.get("full name") or ""
+            phone = "".join(ch for ch in (norm.get("phone") or norm.get("mobile") or "") if ch.isdigit() or ch == "+")
+            expiry = norm.get("expiry_date") or norm.get("expiry") or ""
+            if not name or len(phone) < 7:
+                skipped += 1
+                continue
+            exp_val = expiry if len(expiry) == 10 else None
+            default_pin = "".join(ch for ch in phone if ch.isdigit())[-4:] or "1234"
+            exists = conn.execute("SELECT id FROM members WHERE owner_id = ? AND phone = ?", (oid, phone)).fetchone()
+            if exists:
+                skipped += 1
+                continue
+            conn.execute(
+                """
+                INSERT INTO members (owner_id, name, phone, email, pin_hash, join_date, expiry_date, notes, created_at)
+                VALUES (?, ?, ?, '', ?, ?, ?, 'CSV Import', ?)
+                """,
+                (oid, name, phone, hash_password(default_pin), today_iso, exp_val, now_iso),
+            )
+            added += 1
+    return {"added": added, "skipped": skipped}

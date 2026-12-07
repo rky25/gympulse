@@ -30,3 +30,4 @@ Copy `.env.example` to `.env` to configure:
 > **Note:** Because GymPulse includes a Python FastAPI backend and database, **GitHub Pages** alone cannot run the backend. To get a live public demo URL from your GitHub repo, connect the repo to **Render**, **Railway**, or **Koyeb** with:
 > - **Build Command:** `pip install -r requirements.txt`
 > - **Start Command:** `uvicorn app:app --host 0.0.0.0 --port $PORT`
+

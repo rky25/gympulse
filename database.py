@@ -73,12 +73,23 @@ def init_db() -> None:
                 name TEXT NOT NULL,
                 phone TEXT NOT NULL,
                 email TEXT DEFAULT '',
+                pin_hash TEXT DEFAULT '',
                 join_date TEXT NOT NULL,
                 expiry_date TEXT,
                 last_reminded_expiry TEXT DEFAULT '',
                 notes TEXT DEFAULT '',
                 created_at TEXT NOT NULL,
                 UNIQUE(owner_id, phone)
+            );
+
+            CREATE TABLE IF NOT EXISTS leads (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                owner_id INTEGER NOT NULL DEFAULT 1,
+                name TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                goal TEXT DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'new',
+                created_at TEXT NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS payments (
@@ -111,6 +122,8 @@ def init_db() -> None:
             cols = _table_columns(conn, tbl)
             if "owner_id" not in cols:
                 conn.execute(f"ALTER TABLE {tbl} ADD COLUMN owner_id INTEGER NOT NULL DEFAULT 1")
+        if "pin_hash" not in _table_columns(conn, "members"):
+            conn.execute("ALTER TABLE members ADD COLUMN pin_hash TEXT DEFAULT ''")
 
         conn.executescript(
             """

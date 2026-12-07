@@ -12,8 +12,13 @@ env/
 *.sqlite3
 .env
 
+# Node / React
+node_modules/
+the-sweat-arena/node_modules/
+
 # OS / IDE
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
