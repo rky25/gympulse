@@ -4,42 +4,49 @@ import { ArrowDown, ArrowUp, ArrowUpRight, Check, Lock, Menu, Moon, ShieldCheck,
 import MemberPortal from "./components/MemberPortal.jsx";
 import AdminPortal from "./components/AdminPortal.jsx";
 
+const AMENITIES = [
+  "Women-Friendly Environment",
+  "24/7 CCTV Security",
+  "Hygienic Lockers & Showers",
+  "Certified Coaches",
+];
+
 const RHYTHM_SESSIONS = [
   { time: "05:30 AM", name: "Early Iron & Hypertrophy", zone: "The Iron Floor", intensity: "Open Floor" },
-  { time: "07:30 AM", name: "Metabolic Turf Conditioning", zone: "The Turf Arena", intensity: "High Output" },
-  { time: "06:30 PM", name: "Acoustic Zumba & Flow", zone: "Studio & Recovery", intensity: "Cardio Rhythm" },
-  { time: "08:00 PM", name: "Evening Strength & PR Club", zone: "The Iron Floor", intensity: "Coach Assisted" },
+  { time: "07:30 AM", name: "HYROX & Functional Turf", zone: "The Turf Arena", intensity: "High Output" },
+  { time: "06:30 PM", name: "Zumba, Yoga & Mobility", zone: "Studio & Recovery", intensity: "Cardio & Flow" },
+  { time: "08:00 PM", name: "Evening Strength & PT", zone: "The Iron Floor", intensity: "Coach Assisted" },
 ];
 
 const COACHES = [
   { name: "Vikramaditya Rao", role: "Head of Strength", exp: "9 Yrs • CSCS Certified" },
-  { name: "Meera Kulkarni", role: "Conditioning & Turf Lead", exp: "7 Yrs • CrossFit L2" },
-  { name: "Kabir Malhotra", role: "Mobility & Transformation", exp: "8 Yrs • Nutrition & Rehab" },
+  { name: "Meera Kulkarni", role: "HYROX & Turf Lead", exp: "7 Yrs • CrossFit L2" },
+  { name: "Kabir Malhotra", role: "Yoga, Mobility & Nutrition", exp: "8 Yrs • Rehab Specialist" },
 ];
 
 const SPACES = [
   {
     num: "01",
-    label: "Strength Architecture",
+    label: "Strength & Cardio",
     title: "The Iron Floor",
-    desc: "Calibrated Olympic platforms, custom-milled racks, and zero-wait lifting bays bathed in architectural lighting.",
+    desc: "Calibrated Olympic platforms, custom-milled racks, and commercial cardio zones with zero-wait lifting bays.",
     meta: "6 Power Racks  •  50kg Calibrated Plates  •  05:30 – 21:30",
     crop: "object-center",
   },
   {
     num: "02",
-    label: "Metabolic Conditioning",
+    label: "HYROX & Conditioning",
     title: "The Turf Arena",
-    desc: "A 25-meter sprint & sled runway engineered for high-output conditioning, kettlebell complexes, and coached WODs.",
+    desc: "A 25-meter sprint & sled runway engineered for HYROX prep, kettlebell complexes, and coached functional WODs.",
     meta: "25m Pro Sled Track  •  Concept2 Ergs  •  Small-Group Batches",
     crop: "object-left",
   },
   {
     num: "03",
-    label: "Acoustic Movement",
+    label: "Zumba, Yoga & Recovery",
     title: "Studio & Recovery Loft",
-    desc: "Club-grade sound meets mindful movement—Zumba, athletic mobility, and guided decompression sessions.",
-    meta: "Acoustic Hardwood  •  Morning & Evening Slots  •  1-on-1 PT",
+    desc: "Club-grade sound meets mindful movement—Zumba, power yoga, mobility, and 1-on-1 personal training.",
+    meta: "Acoustic Hardwood  •  Women-Friendly Studio  •  1-on-1 PT",
     crop: "object-right",
   },
 ];
@@ -113,6 +120,18 @@ export default function App() {
   const [loginForm, setLoginForm] = useState({ identifier: "", secret: "" });
   const [otpSent, setOtpSent] = useState(false);
   const [demoOtpHint, setDemoOtpHint] = useState("");
+  const [bmiHeight, setBmiHeight] = useState(172);
+  const [bmiWeight, setBmiWeight] = useState(72);
+
+  const bmiValue = bmiHeight > 0 ? +(bmiWeight / ((bmiHeight / 100) ** 2)).toFixed(1) : 0;
+  const bmiCategory =
+    bmiValue < 18.5
+      ? { label: "Underweight", rec: "Strength & Hypertrophy + Nutrition" }
+      : bmiValue < 25
+      ? { label: "Optimal Fit", rec: "HYROX & Functional Conditioning" }
+      : bmiValue < 30
+      ? { label: "Fat Loss Focus", rec: "Zumba, Cardio & Turf Conditioning" }
+      : { label: "Guided Transformation", rec: "1-on-1 Personal Coaching" };
 
   useEffect(() => {
     const timer = setTimeout(() => setPreloaderDone(true), 1050);
@@ -473,16 +492,26 @@ export default function App() {
           <h2 className={`font-serif-lux mt-6 text-3xl font-bold leading-snug sm:text-5xl ${isDark ? "text-white" : "text-[#111111]"}`}>
             “Not a crowded commercial gym. A curated space for those who treat training as a daily ritual.”
           </h2>
-          <div className={`mt-14 grid grid-cols-2 gap-px border sm:grid-cols-4 ${isDark ? "border-white/10 bg-white/10" : "border-black/15 bg-black/15"}`}>
+          <div className={`mt-12 grid grid-cols-2 gap-px border sm:grid-cols-4 ${isDark ? "border-white/10 bg-white/10" : "border-black/15 bg-black/15"}`}>
             {[
               { k: "500+", v: "Active Members" },
               { k: "6,000", v: "Sq. Ft. Arena" },
               { k: "15+", v: "Master Coaches" },
               { k: "05:30", v: "Morning Opening" },
             ].map((s) => (
-              <div key={s.v} className={`px-4 py-8 ${isDark ? "bg-[#050505]" : "bg-white"}`}>
+              <div key={s.v} className={`px-4 py-7 ${isDark ? "bg-[#050505]" : "bg-white"}`}>
                 <div className={`font-serif-lux text-3xl font-semibold sm:text-4xl ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>{s.k}</div>
                 <div className={`font-mono-lux mt-2 text-xs font-semibold uppercase tracking-[0.22em] ${isDark ? "text-zinc-300" : "text-[#111111]/60"}`}>{s.v}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Club Standards & Safety Strip */}
+          <div className={`mt-6 grid grid-cols-2 gap-3 border p-4 sm:grid-cols-4 ${isDark ? "border-white/10 bg-[#0A0A0A]" : "border-black/10 bg-white"}`}>
+            {AMENITIES.map((item) => (
+              <div key={item} className="flex items-center justify-center gap-2 text-xs font-semibold">
+                <Check className={`h-3.5 w-3.5 shrink-0 ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`} />
+                <span>{item}</span>
               </div>
             ))}
           </div>
@@ -647,8 +676,82 @@ export default function App() {
         </div>
       </section>
 
+      {/* Interactive BMI & Program Finder (Compact) */}
+      <section
+        className={`border-t py-14 transition-colors duration-300 ${
+          isDark ? "border-white/10 bg-[#080808]" : "border-black/10 bg-white"
+        }`}
+      >
+        <div className="mx-auto grid max-w-[1440px] gap-8 px-5 sm:px-10 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-6">
+            <span className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.28em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
+              Quick Assessment
+            </span>
+            <h2 className={`font-serif-lux mt-2 text-3xl font-bold sm:text-4xl ${isDark ? "text-white" : "text-[#111111]"}`}>
+              BMI &amp; Program Finder
+            </h2>
+            <p className={`mt-2 text-sm font-medium ${isDark ? "text-zinc-300" : "text-[#111111]/65"}`}>
+              Check your BMI and get an instant training zone recommendation.
+            </p>
+            <div className="mt-6 grid grid-cols-2 gap-4">
+              <div>
+                <label className="font-mono-lux mb-1.5 block text-xs font-semibold uppercase">Height (cm)</label>
+                <input
+                  type="number"
+                  min="100"
+                  max="240"
+                  value={bmiHeight}
+                  onChange={(e) => setBmiHeight(Number(e.target.value || 0))}
+                  className={`min-h-[46px] w-full border px-3.5 text-base outline-none ${
+                    isDark ? "border-white/15 bg-black text-white focus:border-[#E5C99B]" : "border-black/20 bg-[#F7F5F0] text-[#111111]"
+                  }`}
+                />
+              </div>
+              <div>
+                <label className="font-mono-lux mb-1.5 block text-xs font-semibold uppercase">Weight (kg)</label>
+                <input
+                  type="number"
+                  min="30"
+                  max="220"
+                  value={bmiWeight}
+                  onChange={(e) => setBmiWeight(Number(e.target.value || 0))}
+                  className={`min-h-[46px] w-full border px-3.5 text-base outline-none ${
+                    isDark ? "border-white/15 bg-black text-white focus:border-[#E5C99B]" : "border-black/20 bg-[#F7F5F0] text-[#111111]"
+                  }`}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className={`flex flex-wrap items-center justify-between gap-6 border p-6 sm:p-8 lg:col-span-6 ${isDark ? "border-white/15 bg-[#050505]" : "border-black/15 bg-[#F7F5F0]"}`}>
+            <div>
+              <div className={`font-mono-lux text-xs font-semibold uppercase ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
+                Your BMI • {bmiCategory.label}
+              </div>
+              <div className="font-serif-lux mt-1 text-4xl font-bold">{bmiValue}</div>
+              <div className={`mt-2 text-sm font-medium ${isDark ? "text-zinc-200" : "text-[#111111]/80"}`}>
+                Recommended: <strong>{bmiCategory.rec}</strong>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                setTrialData({ ...trialData, goal: bmiCategory.rec });
+                setTrialDone(false);
+                setTrialErr("");
+                setTrialOpen(true);
+              }}
+              className={`min-h-[48px] px-6 text-xs font-bold uppercase tracking-[0.2em] transition ${
+                isDark ? "bg-[#E5C99B] text-[#050505] hover:bg-white" : "bg-[#111111] text-white hover:bg-[#8C6D3F]"
+              }`}
+            >
+              Book Free Trial
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* Architectural Membership Table (Rich Charcoal Contrast) */}
-      <section id="membership" className="border-t border-black/10 bg-[#161616] py-24 text-[#F7F5F0] sm:py-32">
+      <section id="membership" className="border-t border-black/10 bg-[#161616] py-16 text-[#F7F5F0] sm:py-20">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
           <motion.div
             initial="hidden"
