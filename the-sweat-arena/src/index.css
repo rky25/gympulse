@@ -1,25 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 @layer base {
   html,
   body {
-    font-family: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
   }
 }
 
 .font-serif-lux {
-  font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .font-mono-lux {
-  font-family: "Space Mono", monospace;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: 0.14em;
 }
 
 @keyframes slowZoom {
