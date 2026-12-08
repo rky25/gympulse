@@ -1,16 +1,36 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { ArrowDown, ArrowUp, ArrowUpRight, Check, Lock, Menu, Moon, ShieldCheck, Sun, User, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Check, Fingerprint, HeartPulse, Lock, Menu, Moon, ShieldCheck, Sun, User, X } from "lucide-react";
 import MemberPortal from "./components/MemberPortal.jsx";
 import AdminPortal from "./components/AdminPortal.jsx";
 
 const GYM_WHATSAPP_NUMBER = "919876543210"; // Replace with gym owner's WhatsApp number
 
-const AMENITIES = [
-  "Women-Friendly Environment",
-  "24/7 CCTV Security",
-  "Hygienic Lockers & Showers",
-  "Certified Coaches",
+const SAFETY_CARDS = [
+  {
+    icon: ShieldCheck,
+    title: "CCTV security",
+    desc: "CCTV monitoring supports security across the gym floor and entrances.",
+  },
+  {
+    icon: Fingerprint,
+    title: "Verified attendance",
+    desc: "Structured check-in helps the team keep track of member visits cleanly.",
+  },
+  {
+    icon: HeartPulse,
+    title: "Women-friendly environment",
+    desc: "Train in a welcoming community where respect, courtesy and good etiquette matter.",
+  },
+];
+
+const GYM_ETIQUETTE = [
+  "Indoor shoes are mandatory. If you do not have indoor shoes, wear socks.",
+  "Using a towel is mandatory.",
+  "Re-rack the weights after use.",
+  "Switch off the fans after use.",
+  "Keep bags and personal belongings on the rack.",
+  "Keep your shoes inside, near reception—not in front of the stairs.",
 ];
 
 const RHYTHM_SESSIONS = [
@@ -474,17 +494,77 @@ export default function App() {
               </div>
             ))}
           </div>
-
-          {/* Club Standards & Safety Strip */}
-          <div className={`mt-6 grid grid-cols-2 gap-3 border p-4 sm:grid-cols-4 ${isDark ? "border-white/10 bg-[#0A0A0A]" : "border-black/10 bg-white"}`}>
-            {AMENITIES.map((item) => (
-              <div key={item} className="flex items-center justify-center gap-2 text-xs font-semibold">
-                <Check className={`h-3.5 w-3.5 shrink-0 ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`} />
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
         </motion.div>
+      </section>
+
+      {/* Train With Confidence — Safety & Gym Etiquette Section */}
+      <section
+        className={`border-t py-16 transition-colors duration-300 sm:py-20 ${
+          isDark ? "border-white/10 bg-[#0A0A0A]" : "border-black/10 bg-white"
+        }`}
+      >
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <span className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.26em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
+                Train With Confidence
+              </span>
+              <h2 className={`font-serif-lux mt-3 text-3xl font-bold leading-tight sm:text-5xl ${isDark ? "text-white" : "text-[#111111]"}`}>
+                A welcoming space. <br />A respectful community.
+              </h2>
+            </div>
+            <p className={`text-sm font-medium leading-relaxed lg:col-span-5 ${isDark ? "text-zinc-300" : "text-[#111111]/70"}`}>
+              A women-friendly gym with CCTV security, verified attendance, and a shared commitment to a considerate training environment.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {SAFETY_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.title}
+                  className={`border p-6 transition ${
+                    isDark
+                      ? "border-white/10 bg-[#111111] hover:border-[#E5C99B]/40"
+                      : "border-black/10 bg-[#F7F5F0] hover:border-[#8C6D3F]"
+                  }`}
+                >
+                  <Icon className={`h-6 w-6 ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`} />
+                  <h3 className={`font-serif-lux mt-5 text-lg font-bold ${isDark ? "text-white" : "text-[#111111]"}`}>
+                    {card.title}
+                  </h3>
+                  <p className={`mt-2 text-sm font-medium leading-relaxed ${isDark ? "text-zinc-300" : "text-[#111111]/70"}`}>
+                    {card.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div
+            className={`mt-6 border p-6 sm:p-8 ${
+              isDark
+                ? "border-[#E5C99B]/25 bg-gradient-to-br from-[#17140E] to-[#0D0D0D]"
+                : "border-[#8C6D3F]/25 bg-[#FAF7F2]"
+            }`}
+          >
+            <div className={`font-mono-lux text-xs font-semibold uppercase tracking-[0.22em] ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
+              Notice • For All Members
+            </div>
+            <h3 className={`font-serif-lux mt-2 text-xl font-bold sm:text-2xl ${isDark ? "text-white" : "text-[#111111]"}`}>
+              Small habits. A better gym for everyone.
+            </h3>
+            <div className="mt-5 grid gap-x-8 gap-y-3 md:grid-cols-2">
+              {GYM_ETIQUETTE.map((rule, idx) => (
+                <div key={rule} className="flex items-baseline gap-2.5 text-sm font-medium">
+                  <span className={`font-bold ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>{idx + 1}.</span>
+                  <span className={isDark ? "text-zinc-200" : "text-[#111111]/85"}>{rule}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Third Space Alternating Editorial Spaces */}
