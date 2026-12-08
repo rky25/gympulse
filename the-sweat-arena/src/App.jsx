@@ -165,7 +165,7 @@ export default function App() {
   useEffect(() => {
     const id = setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 3000);
+    }, 5000);
     return () => clearInterval(id);
   }, []);
 
@@ -484,7 +484,7 @@ export default function App() {
               exit={{ opacity: 0 }}
               transition={{
                 opacity: { duration: 1.8, ease: "easeInOut" },
-                scale: { duration: 3.2, ease: "easeOut" },
+                scale: { duration: 5, ease: "easeOut" },
               }}
               className={`absolute inset-0 h-full w-full object-cover ${HERO_SLIDES[heroIdx].pos} brightness-105`}
             />
