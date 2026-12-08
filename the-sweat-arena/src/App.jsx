@@ -165,7 +165,7 @@ export default function App() {
   useEffect(() => {
     const id = setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5000);
+    }, 3000);
     return () => clearInterval(id);
   }, []);
 
@@ -506,29 +506,6 @@ export default function App() {
               </h1>
             </motion.div>
           </AnimatePresence>
-
-          {/* Animated Story-Style Progress Bars */}
-          <div className="mx-auto mt-6 flex max-w-xs items-center gap-2">
-            {HERO_SLIDES.map((slide, idx) => (
-              <button
-                key={slide.sub}
-                onClick={() => setHeroIdx(idx)}
-                aria-label={`Slide ${idx + 1}`}
-                className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-white/25"
-              >
-                {idx === heroIdx && (
-                  <motion.span
-                    key={`prog-${heroIdx}`}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 5, ease: "linear" }}
-                    className="absolute inset-0 origin-left bg-[#E5C99B]"
-                  />
-                )}
-                {idx < heroIdx && <span className="absolute inset-0 bg-white/70" />}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
 
