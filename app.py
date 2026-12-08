@@ -555,7 +555,7 @@ def auth_me(gympulse_session: str | None = Cookie(default=None)) -> dict:
     }
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def serve_home() -> FileResponse:
     react_index = REACT_DIST_DIR / "index.html"
     if react_index.exists():
