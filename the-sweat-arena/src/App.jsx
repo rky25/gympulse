@@ -178,9 +178,22 @@ export default function App() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginRole, setLoginRole] = useState("member");
   const [loginErr, setLoginErr] = useState("");
-  const [loginForm, setLoginForm] = useState({ identifier: "", secret: "" });
+  const [loginForm, setLoginForm] = useState({ identifier: "9876543210", secret: "" });
   const [otpSent, setOtpSent] = useState(false);
   const [demoOtpHint, setDemoOtpHint] = useState("");
+
+  useEffect(() => {
+    if (loginOpen) {
+      setLoginErr("");
+      setOtpSent(false);
+      setDemoOtpHint("");
+      setLoginForm(
+        loginRole === "admin"
+          ? { identifier: "admin", secret: "gym1234" }
+          : { identifier: "9876543210", secret: "" }
+      );
+    }
+  }, [loginOpen]);
   const [bmiHeight, setBmiHeight] = useState(172);
   const [bmiWeight, setBmiWeight] = useState(72);
 
@@ -262,6 +275,9 @@ export default function App() {
           if (!res.ok) throw new Error(data.detail || "Could not send code");
           setOtpSent(true);
           setDemoOtpHint(data.demo_otp ? `Demo Verification Code: ${data.demo_otp}` : data.message);
+          if (data.demo_otp) {
+            setLoginForm((prev) => ({ ...prev, secret: data.demo_otp }));
+          }
           return;
         }
         const res = await fetch("/api/auth/member-otp/verify", {
@@ -1150,7 +1166,7 @@ export default function App() {
                     setLoginErr("");
                     setOtpSent(false);
                     setDemoOtpHint("");
-                    setLoginForm({ identifier: "", secret: "" });
+                    setLoginForm({ identifier: "9876543210", secret: "" });
                   }}
                   className={`flex min-h-[42px] items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] transition ${
                     loginRole === "member" ? "bg-[#E5C99B] text-[#050505]" : "text-zinc-300"
@@ -1165,7 +1181,7 @@ export default function App() {
                     setLoginErr("");
                     setOtpSent(false);
                     setDemoOtpHint("");
-                    setLoginForm({ identifier: "", secret: "" });
+                    setLoginForm({ identifier: "admin", secret: "gym1234" });
                   }}
                   className={`flex min-h-[42px] items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] transition ${
                     loginRole === "admin" ? "bg-[#E5C99B] text-[#050505]" : "text-zinc-300"
