@@ -474,15 +474,18 @@ export default function App() {
       {/* Cult-Style Cinematic Moving Hero Reel */}
       <section id="top" className="relative flex min-h-[460px] items-end justify-center overflow-hidden bg-black pt-16 sm:min-h-[600px] md:min-h-[88vh]">
         <motion.div style={{ y: heroParallaxY }} className="absolute inset-0">
-          <AnimatePresence mode="sync">
+          <AnimatePresence mode="sync" initial={false}>
             <motion.img
               key={HERO_SLIDES[heroIdx].image}
               src={HERO_SLIDES[heroIdx].image}
               alt={HERO_SLIDES[heroIdx].title}
-              initial={{ opacity: 0, scale: 1.07 }}
+              initial={{ opacity: 0, scale: 1.06 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                opacity: { duration: 1.8, ease: "easeInOut" },
+                scale: { duration: 3.2, ease: "easeOut" },
+              }}
               className={`absolute inset-0 h-full w-full object-cover ${HERO_SLIDES[heroIdx].pos} brightness-105`}
             />
           </AnimatePresence>
@@ -493,10 +496,10 @@ export default function App() {
           <AnimatePresence mode="wait">
             <motion.div
               key={heroIdx}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.9, ease: "easeInOut" }}
             >
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E5C99B] sm:text-sm">
                 {HERO_SLIDES[heroIdx].sub}
