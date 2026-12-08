@@ -148,6 +148,7 @@ export default function App() {
   const [portalMode, setPortalMode] = useState("public");
   const [memberData, setMemberData] = useState(null);
   const [preloaderDone, setPreloaderDone] = useState(false);
+  const [heroIdx, setHeroIdx] = useState(0);
   const [theme, setTheme] = useState(() => localStorage.getItem("sweat_arena_theme") || "midnight");
   const isDark = theme === "midnight";
 
@@ -157,8 +158,16 @@ export default function App() {
     localStorage.setItem("sweat_arena_theme", next);
   }
 
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress, scrollY } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 24, restDelta: 0.001 });
+  const heroParallaxY = useTransform(scrollY, [0, 600], [0, 70]);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => clearInterval(id);
+  }, []);
 
   const [mobileMenu, setMobileMenu] = useState(false);
   const [trialOpen, setTrialOpen] = useState(false);
