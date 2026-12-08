@@ -411,26 +411,26 @@ export default function App() {
       </header>
 
       {/* Cult-Style Clean Full-Bleed Hero (Minimal Centered Text at Bottom) */}
-      <section id="top" className="relative flex min-h-[88vh] items-end justify-center overflow-hidden pt-16">
+      <section id="top" className="relative flex min-h-[460px] items-end justify-center overflow-hidden pt-16 sm:min-h-[600px] md:min-h-[88vh]">
         <div className="absolute inset-0">
           <img
             src="/assets/gym-hero.jpg"
             alt="The Sweat Arena Studio"
-            className="animate-ken-burns h-full w-full object-cover brightness-105"
+            className="animate-ken-burns h-full w-full object-cover object-[38%_center] brightness-105 md:object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
         </div>
 
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 px-5 pb-14 text-center sm:pb-20"
+          className="relative z-10 px-5 pb-10 text-center sm:pb-14 md:pb-20"
         >
-          <p className="text-sm font-medium tracking-wide text-white/90 sm:text-base">
+          <p className="text-xs font-medium tracking-wide text-white/90 sm:text-base">
             Deoghar • Open Until 9:30 PM
           </p>
-          <h1 className="font-serif-lux mt-1.5 text-4xl font-bold tracking-tight text-white drop-shadow-md sm:text-6xl">
+          <h1 className="font-serif-lux mt-1.5 text-3xl font-bold tracking-tight text-white drop-shadow-md sm:text-5xl md:text-6xl">
             Where Discipline Becomes Luxury
           </h1>
         </motion.div>
