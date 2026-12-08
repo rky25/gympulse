@@ -1,10 +1,37 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUp, ArrowUpRight, Check, Fingerprint, HeartPulse, Lock, Menu, Moon, ShieldCheck, Sun, User, X } from "lucide-react";
 import MemberPortal from "./components/MemberPortal.jsx";
 import AdminPortal from "./components/AdminPortal.jsx";
 
 const GYM_WHATSAPP_NUMBER = "919876543210"; // Replace with gym owner's WhatsApp number
+
+const HERO_SLIDES = [
+  {
+    image: "/assets/hero-unisex.jpg",
+    pos: "object-[50%_22%]",
+    sub: "Deoghar • Open Until 9:30 PM",
+    title: "Where Discipline Becomes Luxury",
+  },
+  {
+    image: "/assets/space-iron.jpg",
+    pos: "object-center",
+    sub: "01 • Strength & Hypertrophy",
+    title: "Built For Relentless Performance",
+  },
+  {
+    image: "/assets/space-turf.jpg",
+    pos: "object-center",
+    sub: "02 • HYROX & Turf Arena",
+    title: "Train Together. Push Further.",
+  },
+  {
+    image: "/assets/space-studio.jpg",
+    pos: "object-center",
+    sub: "03 • Zumba, Yoga & Mobility",
+    title: "Movement, Rhythm & Recovery",
+  },
+];
 
 const SAFETY_CARDS = [
   {
@@ -435,30 +462,65 @@ export default function App() {
         </AnimatePresence>
       </header>
 
-      {/* Cult-Style Clean Full-Bleed Hero (Minimal Centered Text at Bottom) */}
-      <section id="top" className="relative flex min-h-[460px] items-end justify-center overflow-hidden pt-16 sm:min-h-[600px] md:min-h-[88vh]">
-        <div className="absolute inset-0">
-          <img
-            src="/assets/hero-unisex.jpg"
-            alt="The Sweat Arena Unisex Studio"
-            className="animate-ken-burns h-full w-full object-cover object-[50%_22%] brightness-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 px-5 pb-10 text-center sm:pb-14 md:pb-20"
-        >
-          <p className="text-xs font-medium tracking-wide text-white/90 sm:text-base">
-            Deoghar • Open Until 9:30 PM
-          </p>
-          <h1 className="font-serif-lux mt-1.5 text-3xl font-bold tracking-tight text-white drop-shadow-md sm:text-5xl md:text-6xl">
-            Where Discipline Becomes Luxury
-          </h1>
+      {/* Cult-Style Cinematic Moving Hero Reel */}
+      <section id="top" className="relative flex min-h-[460px] items-end justify-center overflow-hidden bg-black pt-16 sm:min-h-[600px] md:min-h-[88vh]">
+        <motion.div style={{ y: heroParallaxY }} className="absolute inset-0">
+          <AnimatePresence mode="sync">
+            <motion.img
+              key={HERO_SLIDES[heroIdx].image}
+              src={HERO_SLIDES[heroIdx].image}
+              alt={HERO_SLIDES[heroIdx].title}
+              initial={{ opacity: 0, scale: 1.07 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+              className={`absolute inset-0 h-full w-full object-cover ${HERO_SLIDES[heroIdx].pos} brightness-105`}
+            />
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
         </motion.div>
+
+        <div className="relative z-10 w-full max-w-4xl px-5 pb-10 text-center sm:pb-14 md:pb-20">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={heroIdx}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E5C99B] sm:text-sm">
+                {HERO_SLIDES[heroIdx].sub}
+              </p>
+              <h1 className="font-serif-lux mt-2 text-3xl font-bold tracking-tight text-white drop-shadow-md sm:text-5xl md:text-6xl">
+                {HERO_SLIDES[heroIdx].title}
+              </h1>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Animated Story-Style Progress Bars */}
+          <div className="mx-auto mt-6 flex max-w-xs items-center gap-2">
+            {HERO_SLIDES.map((slide, idx) => (
+              <button
+                key={slide.sub}
+                onClick={() => setHeroIdx(idx)}
+                aria-label={`Slide ${idx + 1}`}
+                className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-white/25"
+              >
+                {idx === heroIdx && (
+                  <motion.span
+                    key={`prog-${heroIdx}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 5, ease: "linear" }}
+                    className="absolute inset-0 origin-left bg-[#E5C99B]"
+                  />
+                )}
+                {idx < heroIdx && <span className="absolute inset-0 bg-white/70" />}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Sunlit / Midnight Manifesto Band */}
