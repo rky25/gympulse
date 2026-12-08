@@ -421,7 +421,7 @@ export default function App() {
           <img
             src="/assets/hero-unisex.jpg"
             alt="The Sweat Arena Unisex Studio"
-            className="animate-ken-burns h-full w-full object-cover object-center brightness-105"
+            className="animate-ken-burns h-full w-full object-cover object-[50%_22%] brightness-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
         </div>
