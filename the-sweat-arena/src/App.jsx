@@ -918,7 +918,7 @@ export default function App() {
                       : "border border-white/20 text-white hover:border-[#E5C99B] hover:text-[#E5C99B]"
                   }`}
                 >
-                  Apply via WhatsApp ({tier.duration})
+                  Apply for {tier.duration}
                 </a>
               </div>
             ))}
