@@ -280,44 +280,54 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Bright / Midnight Luxury Sticky Header */}
+      {/* Cult-Style Ultra-Clean Single-Row Header */}
       <header
         className={`fixed left-0 right-0 top-0 z-40 border-b backdrop-blur-xl transition-colors duration-300 ${
-          isDark ? "border-white/10 bg-[#050505]/80" : "border-black/10 bg-[#F7F5F0]/90"
+          isDark ? "border-white/10 bg-[#121318]/90" : "border-black/10 bg-[#F7F5F0]/90"
         }`}
       >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 sm:px-10">
-          <a href="#top" className="flex items-center gap-3.5">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-3.5 sm:px-10">
+          <a href="#top" className="flex items-center gap-3">
             <img
               src="/assets/logo.jpg"
               alt="The Sweat Arena"
-              className={`h-8 w-8 object-cover ${isDark ? "opacity-90" : "border border-black/10"}`}
+              className={`h-8 w-8 rounded-lg object-cover ${isDark ? "opacity-95" : "border border-black/10"}`}
             />
-            <span className={`text-xs font-semibold uppercase tracking-[0.28em] ${isDark ? "text-[#F5F3EE]" : "text-[#111111]"}`}>
+            <span className={`text-xs font-bold uppercase tracking-[0.22em] ${isDark ? "text-white" : "text-[#111111]"}`}>
               The Sweat Arena
             </span>
           </a>
 
           <nav
-            className={`hidden items-center gap-10 text-xs font-semibold font-semibold uppercase tracking-[0.22em] md:flex ${
-              isDark ? "text-zinc-200" : "text-[#111111]/65"
+            className={`hidden items-center gap-9 text-xs font-semibold uppercase tracking-[0.16em] md:flex ${
+              isDark ? "text-white/80" : "text-[#111111]/75"
             }`}
           >
-            <a href="#manifesto" className={`transition ${isDark ? "hover:text-[#E5C99B]" : "hover:text-[#8C6D3F]"}`}>Philosophy</a>
-            <a href="#spaces" className={`transition ${isDark ? "hover:text-[#E5C99B]" : "hover:text-[#8C6D3F]"}`}>Spaces</a>
-            <a href="#membership" className={`transition ${isDark ? "hover:text-[#E5C99B]" : "hover:text-[#8C6D3F]"}`}>Membership</a>
-            <a href="#club" className={`transition ${isDark ? "hover:text-[#E5C99B]" : "hover:text-[#8C6D3F]"}`}>The Club</a>
+            <a href="#top" className={`transition ${isDark ? "hover:text-white" : "hover:text-[#111111]"}`}>Home</a>
+            <a href="#membership" className={`transition ${isDark ? "hover:text-white" : "hover:text-[#111111]"}`}>Memberships</a>
+            <a href="#spaces" className={`transition ${isDark ? "hover:text-white" : "hover:text-[#111111]"}`}>Club Spaces</a>
+            <a href="#club" className={`transition ${isDark ? "hover:text-white" : "hover:text-[#111111]"}`}>Visit Us</a>
           </nav>
 
           <div className="hidden items-center gap-4 md:flex">
+            <a
+              href="https://share.google/FjlOYXryLZPgb58ua"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] transition ${
+                isDark ? "text-white/85 hover:text-[#E5C99B]" : "text-[#111111]/85 hover:text-[#8C6D3F]"
+              }`}
+            >
+              Deoghar
+            </a>
             <button
               onClick={toggleTheme}
               title={isDark ? "Switch to Daylight Mode" : "Switch to Midnight Mode"}
               aria-label="Toggle Theme"
-              className={`grid h-9 w-9 place-items-center border transition ${
+              className={`grid h-9 w-9 place-items-center rounded-full border transition ${
                 isDark
-                  ? "border-white/15 text-[#E5C99B] hover:border-[#E5C99B]"
-                  : "border-black/15 text-[#111111] hover:border-[#8C6D3F]"
+                  ? "border-white/20 text-[#E5C99B] hover:border-white"
+                  : "border-black/20 text-[#111111] hover:border-[#8C6D3F]"
               }`}
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -327,25 +337,15 @@ export default function App() {
                 setLoginErr("");
                 setLoginOpen(true);
               }}
-              className={`text-xs font-semibold font-semibold uppercase tracking-[0.2em] transition ${
-                isDark ? "text-white/75 hover:text-white" : "text-[#111111]/80 hover:text-[#111111]"
-              }`}
-            >
-              Portal
-            </button>
-            <button
-              onClick={() => {
-                setTrialDone(false);
-                setTrialErr("");
-                setTrialOpen(true);
-              }}
-              className={`px-5 py-2.5 text-xs font-semibold font-semibold uppercase tracking-[0.2em] transition ${
+              title="Member & Admin Portal"
+              aria-label="Member & Admin Portal"
+              className={`grid h-9 w-9 place-items-center rounded-full border transition ${
                 isDark
-                  ? "border border-[#E5C99B]/60 text-[#E5C99B] hover:bg-[#E5C99B] hover:text-[#050505]"
-                  : "bg-[#111111] text-[#F7F5F0] hover:bg-[#8C6D3F]"
+                  ? "border-white/25 bg-white/5 text-white hover:border-[#E5C99B] hover:text-[#E5C99B]"
+                  : "border-black/20 bg-white text-[#111111] hover:border-[#8C6D3F]"
               }`}
             >
-              Book Visit
+              <User className="h-4 w-4" />
             </button>
           </div>
 
@@ -410,83 +410,30 @@ export default function App() {
         </AnimatePresence>
       </header>
 
-      {/* Clean Split Hero (Text Left, Pure Unobstructed Studio Photo Right) */}
-      <section id="top" className="pt-28 pb-14 sm:pt-32 sm:pb-20">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 sm:px-10 lg:grid-cols-12 lg:gap-14">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6"
-          >
-            <div
-              className={`font-mono-lux inline-block border px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] ${
-                isDark
-                  ? "border-[#E5C99B]/35 bg-[#11100E] text-[#E5C99B]"
-                  : "border-[#8C6D3F]/30 bg-white text-[#8C6D3F]"
-              }`}
-            >
-              Deoghar, Jharkhand  •  Open Until 9:30 PM  •  4.7★ Rated
-            </div>
-            <h1
-              className={`font-serif-lux mt-5 text-4xl font-bold leading-[1.06] tracking-tight sm:text-6xl lg:text-[64px] ${
-                isDark ? "text-white" : "text-[#111111]"
-              }`}
-            >
-              Where Discipline <br />
-              <span className={`font-normal ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
-                Becomes Luxury.
-              </span>
-            </h1>
-            <p className={`mt-5 max-w-lg text-sm font-medium leading-relaxed sm:text-base ${isDark ? "text-zinc-300" : "text-[#111111]/70"}`}>
-              Architectural strength training, metabolic turf conditioning, and private coaching inside an uncompromising performance sanctuary.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                onClick={() => {
-                  setTrialDone(false);
-                  setTrialErr("");
-                  setTrialOpen(true);
-                }}
-                className={`inline-flex min-h-[52px] items-center gap-3 px-8 text-xs font-bold uppercase tracking-[0.2em] transition ${
-                  isDark
-                    ? "bg-[#F5F3EE] text-[#050505] hover:bg-[#E5C99B]"
-                    : "bg-[#111111] text-white hover:bg-[#8C6D3F]"
-                }`}
-              >
-                Request Private Trial <ArrowUpRight className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => {
-                  setLoginErr("");
-                  setLoginOpen(true);
-                }}
-                className={`inline-flex min-h-[52px] items-center border px-7 text-xs font-semibold uppercase tracking-[0.2em] transition ${
-                  isDark
-                    ? "border-white/25 text-white hover:border-[#E5C99B] hover:text-[#E5C99B]"
-                    : "border-black/25 text-[#111111] hover:border-[#8C6D3F] hover:text-[#8C6D3F]"
-                }`}
-              >
-                Member &amp; Admin Portal
-              </button>
-            </div>
-          </motion.div>
-
-          {/* Pure Clean Studio Photo (No Text Overlays) */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className={`overflow-hidden border lg:col-span-6 ${isDark ? "border-white/15" : "border-black/10"}`}
-          >
-            <img
-              src="/assets/gym-hero.jpg"
-              alt="The Sweat Arena Studio"
-              className="h-72 w-full object-cover sm:h-[420px] lg:h-[520px]"
-            />
-          </motion.div>
+      {/* Cult-Style Clean Full-Bleed Hero (Minimal Centered Text at Bottom) */}
+      <section id="top" className="relative flex min-h-[88vh] items-end justify-center overflow-hidden pt-16">
+        <div className="absolute inset-0">
+          <img
+            src="/assets/gym-hero.jpg"
+            alt="The Sweat Arena Studio"
+            className="animate-ken-burns h-full w-full object-cover brightness-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
         </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 px-5 pb-14 text-center sm:pb-20"
+        >
+          <p className="text-sm font-medium tracking-wide text-white/90 sm:text-base">
+            Deoghar • Open Until 9:30 PM
+          </p>
+          <h1 className="font-serif-lux mt-1.5 text-4xl font-bold tracking-tight text-white drop-shadow-md sm:text-6xl">
+            Where Discipline Becomes Luxury
+          </h1>
+        </motion.div>
       </section>
 
       {/* Sunlit / Midnight Manifesto Band */}
