@@ -4,6 +4,8 @@ import { ArrowDown, ArrowUp, ArrowUpRight, Check, Lock, Menu, Moon, ShieldCheck,
 import MemberPortal from "./components/MemberPortal.jsx";
 import AdminPortal from "./components/AdminPortal.jsx";
 
+const GYM_WHATSAPP_NUMBER = "919876543210"; // Replace with gym owner's WhatsApp number
+
 const AMENITIES = [
   "Women-Friendly Environment",
   "24/7 CCTV Security",
@@ -31,7 +33,7 @@ const SPACES = [
     title: "The Iron Floor",
     desc: "Calibrated Olympic platforms, custom-milled racks, and commercial cardio zones with zero-wait lifting bays.",
     meta: "6 Power Racks  •  50kg Calibrated Plates  •  05:30 – 21:30",
-    image: "/assets/gym-hero.jpg",
+    image: "/assets/space-iron.jpg",
     crop: "object-center",
   },
   {
@@ -773,20 +775,20 @@ export default function App() {
                   </ul>
                 </div>
 
-                <button
-                  onClick={() => {
-                    setTrialDone(false);
-                    setTrialErr("");
-                    setTrialOpen(true);
-                  }}
-                  className={`mt-10 min-h-[48px] w-full text-xs font-semibold font-semibold uppercase tracking-[0.22em] transition ${
+                <a
+                  href={`https://wa.me/${GYM_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                    `Hi The Sweat Arena, I want to join the ${tier.name} (${tier.duration} - ${tier.price}) plan. Please share your UPI ID / QR code to pay.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`mt-10 flex min-h-[48px] w-full items-center justify-center text-xs font-semibold uppercase tracking-[0.22em] transition ${
                     tier.featured
                       ? "bg-[#E5C99B] text-[#050505] hover:bg-white"
                       : "border border-white/20 text-white hover:border-[#E5C99B] hover:text-[#E5C99B]"
                   }`}
                 >
-                  Apply for {tier.duration}
-                </button>
+                  Apply via WhatsApp ({tier.duration})
+                </a>
               </div>
             ))}
           </div>
