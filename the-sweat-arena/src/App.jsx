@@ -410,44 +410,50 @@ export default function App() {
         </AnimatePresence>
       </header>
 
-      {/* Luminous Daylight Studio Hero */}
-      <section id="top" className="relative flex min-h-[92vh] items-end overflow-hidden bg-[#181818] pt-20">
-        <div className="absolute inset-0 overflow-hidden">
-          <img
-            src="/assets/gym-hero.jpg"
-            alt="The Sweat Arena"
-            className="animate-ken-burns h-full w-full object-cover opacity-85 brightness-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent" />
-        </div>
-
-        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-16 sm:px-10 sm:pb-24">
+      {/* Clean Split Hero (Text Left, Pure Unobstructed Studio Photo Right) */}
+      <section id="top" className="pt-28 pb-14 sm:pt-32 sm:pb-20">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 sm:px-10 lg:grid-cols-12 lg:gap-14">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-3xl"
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6"
           >
-            <div className="font-mono-lux inline-block border border-[#E6D3B3]/35 bg-black/60 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.26em] text-[#F0DFC2] backdrop-blur-md">
+            <div
+              className={`font-mono-lux inline-block border px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] ${
+                isDark
+                  ? "border-[#E5C99B]/35 bg-[#11100E] text-[#E5C99B]"
+                  : "border-[#8C6D3F]/30 bg-white text-[#8C6D3F]"
+              }`}
+            >
               Deoghar, Jharkhand  •  Open Until 9:30 PM  •  4.7★ Rated
             </div>
-            <h1 className="font-serif-lux mt-5 text-4xl font-bold leading-[1.02] tracking-tight text-white drop-shadow-sm sm:text-7xl lg:text-[84px]">
+            <h1
+              className={`font-serif-lux mt-5 text-4xl font-bold leading-[1.06] tracking-tight sm:text-6xl lg:text-[64px] ${
+                isDark ? "text-white" : "text-[#111111]"
+              }`}
+            >
               Where Discipline <br />
-              <span className="font-light text-[#E5C99B]">Becomes Luxury.</span>
+              <span className={`font-normal ${isDark ? "text-[#E5C99B]" : "text-[#8C6D3F]"}`}>
+                Becomes Luxury.
+              </span>
             </h1>
-            <p className="mt-6 max-w-lg text-sm leading-relaxed text-zinc-200 sm:text-base">
+            <p className={`mt-5 max-w-lg text-sm font-medium leading-relaxed sm:text-base ${isDark ? "text-zinc-300" : "text-[#111111]/70"}`}>
               Architectural strength training, metabolic turf conditioning, and private coaching inside an uncompromising performance sanctuary.
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               <button
                 onClick={() => {
                   setTrialDone(false);
                   setTrialErr("");
                   setTrialOpen(true);
                 }}
-                className="inline-flex min-h-[52px] items-center gap-3 bg-white px-8 text-xs font-semibold font-bold uppercase tracking-[0.22em] text-[#111111] transition hover:bg-[#E6D3B3]"
+                className={`inline-flex min-h-[52px] items-center gap-3 px-8 text-xs font-bold uppercase tracking-[0.2em] transition ${
+                  isDark
+                    ? "bg-[#F5F3EE] text-[#050505] hover:bg-[#E5C99B]"
+                    : "bg-[#111111] text-white hover:bg-[#8C6D3F]"
+                }`}
               >
                 Request Private Trial <ArrowUpRight className="h-4 w-4" />
               </button>
@@ -456,19 +462,30 @@ export default function App() {
                   setLoginErr("");
                   setLoginOpen(true);
                 }}
-                className="inline-flex min-h-[52px] items-center border border-white/45 bg-black/25 px-7 text-xs font-semibold font-semibold uppercase tracking-[0.22em] text-white backdrop-blur-sm transition hover:bg-white hover:text-[#111111]"
+                className={`inline-flex min-h-[52px] items-center border px-7 text-xs font-semibold uppercase tracking-[0.2em] transition ${
+                  isDark
+                    ? "border-white/25 text-white hover:border-[#E5C99B] hover:text-[#E5C99B]"
+                    : "border-black/25 text-[#111111] hover:border-[#8C6D3F] hover:text-[#8C6D3F]"
+                }`}
               >
                 Member &amp; Admin Portal
               </button>
             </div>
           </motion.div>
 
-          <a
-            href="#manifesto"
-            className="font-mono-lux mt-14 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.28em] text-white/70 transition hover:text-[#E6D3B3]"
+          {/* Pure Clean Studio Photo (No Text Overlays) */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+            className={`overflow-hidden border lg:col-span-6 ${isDark ? "border-white/15" : "border-black/10"}`}
           >
-            <ArrowDown className="h-3.5 w-3.5" /> Scroll to Explore
-          </a>
+            <img
+              src="/assets/gym-hero.jpg"
+              alt="The Sweat Arena Studio"
+              className="h-72 w-full object-cover sm:h-[420px] lg:h-[520px]"
+            />
+          </motion.div>
         </div>
       </section>
 
