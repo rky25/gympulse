@@ -31,6 +31,7 @@ const SPACES = [
     title: "The Iron Floor",
     desc: "Calibrated Olympic platforms, custom-milled racks, and commercial cardio zones with zero-wait lifting bays.",
     meta: "6 Power Racks  •  50kg Calibrated Plates  •  05:30 – 21:30",
+    image: "/assets/gym-hero.jpg",
     crop: "object-center",
   },
   {
@@ -39,7 +40,8 @@ const SPACES = [
     title: "The Turf Arena",
     desc: "A 25-meter sprint & sled runway engineered for HYROX prep, kettlebell complexes, and coached functional WODs.",
     meta: "25m Pro Sled Track  •  Concept2 Ergs  •  Small-Group Batches",
-    crop: "object-left",
+    image: "/assets/space-turf.jpg",
+    crop: "object-center",
   },
   {
     num: "03",
@@ -47,7 +49,8 @@ const SPACES = [
     title: "Studio & Recovery Loft",
     desc: "Club-grade sound meets mindful movement—Zumba, power yoga, mobility, and 1-on-1 personal training.",
     meta: "Acoustic Hardwood  •  Women-Friendly Studio  •  1-on-1 PT",
-    crop: "object-right",
+    image: "/assets/space-studio.jpg",
+    crop: "object-center",
   },
 ];
 
@@ -414,9 +417,9 @@ export default function App() {
       <section id="top" className="relative flex min-h-[460px] items-end justify-center overflow-hidden pt-16 sm:min-h-[600px] md:min-h-[88vh]">
         <div className="absolute inset-0">
           <img
-            src="/assets/gym-hero.jpg"
-            alt="The Sweat Arena Studio"
-            className="animate-ken-burns h-full w-full object-cover object-[38%_center] brightness-105 md:object-center"
+            src="/assets/hero-unisex.jpg"
+            alt="The Sweat Arena Unisex Studio"
+            className="animate-ken-burns h-full w-full object-cover object-center brightness-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
         </div>
@@ -516,7 +519,7 @@ export default function App() {
               >
                 <div className={`overflow-hidden border lg:col-span-7 ${isDark ? "border-white/10" : "border-black/10"} ${i % 2 === 1 ? "lg:order-2" : ""}`}>
                   <img
-                    src="/assets/gym-hero.jpg"
+                    src={sp.image}
                     alt={sp.title}
                     className={`h-72 w-full object-cover ${sp.crop} brightness-105 transition duration-700 hover:scale-105 sm:h-[420px]`}
                   />
